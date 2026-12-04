@@ -155,7 +155,7 @@ Pass the same inputs as to the module call that manages the zone (`record_groups
 7. Follows the path of provider v4 on Terraform 1.9.0, with the same Cloudflare record IDs at every step and no drift: applies the v4 wrapper of `v2.22.0` (or `E2E_MIGRATE_FROM`), switches to the v4 wrapper of the current checkout with `moved` blocks from `state_migration` (the command of [To 3.0](upgrading.md#to-30)), then switches the `source` to the v5 wrapper, which moves the state from `cloudflare_record` to `cloudflare_dns_record` with `migrate-from-v4.tf`. This scenario needs a second Terraform binary: `E2E_TERRAFORM_1_9` is the path of a Terraform 1.9.0 binary (CI installs 1.9.0 next to the latest version), and the other scenarios run on the `terraform` of `PATH`.
 8. Deletes everything. `tests/e2e/sweep.sh` also removes records left by failed runs; it only deletes records with the comment `ezdns-e2e` and a run label in the name.
 
-The log of a run names neither the zone nor the records, since the CI logs are public; in CI the zone name is a secret of the environment, so GitHub masks it.
+The log of a run names neither the zone nor the records, since the CI logs are public; in CI the zone name is a secret of the environment, so GitHub masks it. GitHub masks only the exact text of the secret, so the script also replaces the zone name, in any case, with `<zone>` in the errors of Terraform and in the diagnostics of a failed run.
 
 ```sh
 CLOUDFLARE_API_TOKEN=... E2E_ZONE_ID=... E2E_ZONE_NAME=example.com tests/e2e/run.sh

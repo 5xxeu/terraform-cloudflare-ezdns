@@ -9,6 +9,7 @@ All notable changes to this project are documented in this file. The format is b
 - `import_existing = null` (an optional input passed through by a wrapper) is taken as `false`, like the other inputs with a default; before, the plan stopped with "Null condition"
 - A required field of `data` set to `null` (for example `usage = null` of a TLSA record from an object with optional fields) fails at plan as a missing field; before, it passed the validation, was sent to Cloudflare as `null` and was left out of the comparison of `import_existing`
 - The JSON Schema accepts `null` for optional attributes and optional `data` fields (`ttl: null`, `value: null`), as the module does; required ones (`content`, MX `priority`, required `data` fields) stay non-null
+- The end-to-end test replaces the name of the zone with `<zone>` in every error that Terraform writes, also of the steps whose output is not kept (3.0.1 covered the diagnostics of a failed run only)
 
 ## [3.0.1] - 2026-11-20
 
