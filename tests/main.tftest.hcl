@@ -279,3 +279,17 @@ run "require_keys_in_the_wrapper" {
 
   expect_failures = [var.require_keys]
 }
+
+# A wrapper that passes an optional input through gives null: the default applies
+run "import_existing_null" {
+  command = plan
+
+  variables {
+    import_existing = null
+  }
+
+  assert {
+    condition     = output.import_ids == {} && output.import_duplicates == {}
+    error_message = "import_existing = null must be taken as false"
+  }
+}

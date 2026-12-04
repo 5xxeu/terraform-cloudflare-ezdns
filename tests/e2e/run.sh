@@ -25,11 +25,14 @@ fail() {
     exit 1
 }
 pass() { echo "ok - $*"; }
-# The path of provider v4 runs on the pinned Terraform 1.9.0, the rest on PATH
+# The path of provider v4 runs on the pinned Terraform 1.9.0, the rest on PATH. The
+# errors of Terraform go through mask wherever stderr goes (the run log, or a log file
+# of the caller); stdout stays as it is, and the exit status is the one of Terraform
+# (pipefail, mask exits 0)
 tf() {
     local bin=terraform
     [ "$1" != v4path ] || bin=$E2E_TERRAFORM_1_9
-    "$bin" -chdir="${E2E_DIR}/$1" "${@:2}"
+    { "$bin" -chdir="${E2E_DIR}/$1" "${@:2}" 2>&1 1>&3 3>&- | mask >&2; } 3>&1
 }
 # How many of the record_names of a configuration are fully qualified, as "N of M"
 # (the names themselves are not printed)

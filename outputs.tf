@@ -21,12 +21,12 @@ output "state_migration" {
 }
 
 output "import_ids" {
-  description = "Import IDs (<zone_id>/<record_id>) of records that already exist in the zone, keyed by record key. Empty unless import_existing is true; records with no match are left out, and ambiguous matches stop the plan"
+  description = "Import IDs (<zone_id>/<record_id>) of records that already exist in the zone, keyed by record key. Empty unless import_existing is true; records with no match are left out, and ambiguous matches stop the plan. The keys are record keys: a key without an explicit key holds the value, such as the origin address of a proxied record, so pass this output through as a root module output only with keys on such records (require_keys)"
   value       = module.v5.import_ids
 }
 
 output "import_duplicates" {
-  description = "Cloudflare record IDs of existing records that a configured record cannot be matched to unambiguously, keyed by record key. Empty unless import_existing is true; while there are any, the plan stops with this list"
+  description = "Cloudflare record IDs of existing records that a configured record cannot be matched to unambiguously, keyed by record key. Empty unless import_existing is true; while there are any, the plan stops with this list. The keys are record keys: a key without an explicit key holds the value, such as the origin address of a proxied record, so pass this output through as a root module output only with keys on such records (require_keys)"
   value       = module.v5.import_duplicates
 }
 

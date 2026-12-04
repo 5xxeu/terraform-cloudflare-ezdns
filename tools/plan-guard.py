@@ -238,6 +238,12 @@ def managed_ids(plan):
         if importing.get("id"):
             # cloudflare_dns_record and cloudflare_record import <zone_id>/<record_id>
             imported.add(str(importing["id"]).split("/")[-1])
+        elif importing:
+            # An import block with identity (Terraform 1.12 and later) has no import ID:
+            # the record ID is in the imported values, or in the identity
+            record_id = (change.get("after") or {}).get("id") or (importing.get("identity") or {}).get("id")
+            if record_id:
+                imported.add(str(record_id))
     return (ids - forgotten) | imported
 
 

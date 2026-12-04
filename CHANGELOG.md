@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- `import_existing = null` (an optional input passed through by a wrapper) is taken as `false`, like the other inputs with a default; before, the plan stopped with "Null condition"
+- A required field of `data` set to `null` (for example `usage = null` of a TLSA record from an object with optional fields) fails at plan as a missing field; before, it passed the validation, was sent to Cloudflare as `null` and was left out of the comparison of `import_existing`
+- The JSON Schema accepts `null` for optional attributes and optional `data` fields (`ttl: null`, `value: null`), as the module does; required ones (`content`, MX `priority`, required `data` fields) stay non-null
+- The end-to-end test replaces the name of the zone with `<zone>` in every error that Terraform writes, also of the steps whose output is not kept (3.0.1 covered the diagnostics of a failed run only)
+- `tools/plan-guard.py --unmanaged` takes a record imported by an `import` block with `identity` (Terraform 1.12 and later) as managed; before, it failed the plan as a record that the state does not hold
+
+### Changed
+
+- `examples/import` outputs the IDs of `import_ids` and `import_duplicates` without their keys, and the docs and the output descriptions say that the keys hold the values of records without a `key` (the origin address of a proxied record), so a root module output passes them on
+- The docs say that a structured record is matched by the `data` fields the configuration sets: a record in the zone with another field set too is matched (and imported), not reported as unmanaged
+- The release workflow builds and checks the archives in a job with read access only (it runs `terraform init`, which downloads the provider), and signs and publishes them in a second job that runs no code of the repository. The attestations are checked as before, with the signer workflow `release.yml`
+
 ## [3.0.1] - 2026-11-20
 
 ### Fixed
