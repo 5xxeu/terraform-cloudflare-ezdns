@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.0.2] - 2026-12-04
+
 ### Fixed
 
 - `import_existing = null` (an optional input passed through by a wrapper) is taken as `false`, like the other inputs with a default; before, the plan stopped with "Null condition"
@@ -669,7 +671,8 @@ All notable changes to this project are documented in this file. The format is b
 - Inline aliases pointed to a relative name instead of the full hostname
 - Zone apex (`@`) handling for aliases and nested names
 
-[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.1...HEAD
+[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...HEAD
+[3.0.2]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v2.22.0...v3.0.0
 [2.22.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v2.21.0...v2.22.0
