@@ -91,6 +91,13 @@ def core_attributes(indent):
     return sorted(a for a in re.findall(rf"^ {{{indent}}}([a-z0-9_]+) +=.*optional\(", block, re.M) if a != "source")
 
 
+def nullable(prop):
+    """An optional attribute or data field may be null, as the module takes null as not
+    set (an object with optional attributes in YAML or HCL gives null for the left out ones)."""
+    rest = {k: v for k, v in prop.items() if k != "description"}
+    return {**({"description": prop["description"]} if "description" in prop else {}), "anyOf": [rest, {"type": "null"}]}
+
+
 def number_or_string():
     return {"type": ["number", "string"]}
 
@@ -147,7 +154,10 @@ def schema():
             "type": "object",
             "additionalProperties": False,
             "required": required_fields,
-            "properties": {**common, **properties},
+            "properties": {
+                name: prop if name in required_fields else nullable(prop)
+                for name, prop in {**common, **properties}.items()
+            },
         }
 
     types = {
@@ -195,6 +205,10 @@ def schema():
         }
         if record_type == "DNSKEY":
             data["properties"]["flags"] = numeric(record_type, "flags")
+        data["properties"] = {
+            field: prop if field in data["required"] else nullable(prop)
+            for field, prop in data["properties"].items()
+        }
         properties = {"data": data}
         required_fields = ["data"]
         if record_type == "URI":

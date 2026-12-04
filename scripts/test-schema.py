@@ -31,6 +31,7 @@ records:
     "empty records": "records: {}",
     "HTTPS service parameters as fields": 'records: { "@": { HTTPS: [{ data: { priority: 1, target: ".", alpn: "h3,h2", port: 443, ipv4hint: "192.0.2.1" } }] } }',
     "ignore_changes": 'records: { _acme-challenge: { TXT: [{ content: init, key: acme, ignore_changes: [content, ttl] }] } }',
+    "optional attributes and data fields set to null": 'records: { app: { A: [{ content: 192.0.2.1, ttl: null, proxied: null, key: null, comment: null, tags: null, settings: null, ignore_changes: null }], CAA: [{ content: letsencrypt.org, tag: issue, flags: null }], HTTPS: [{ data: { priority: 1, target: ".", value: null, alpn: null } }] } }',
     "data at the limits of their ranges": 'records: { _sip._tcp: { SRV: [{ data: { priority: 65535, weight: 0, port: 65535, target: sip.example.com } }] }, "@": { CAA: [{ content: letsencrypt.org, tag: issue, flags: 255 }] } }',
 }
 
@@ -54,6 +55,8 @@ INVALID = {
     "missing content": 'records: { app: { A: [{ ttl: 300 }] } }',
     "MX without priority": 'records: { app: { MX: [{ content: mx.example.com }] } }',
     "CAA with an unknown tag": 'records: { app: { CAA: [{ content: letsencrypt.org, tag: isue }] } }',
+    "required data field set to null": 'records: { _sip._tcp: { SRV: [{ data: { priority: 10, weight: 5, port: null, target: sip.example.com } }] } }',
+    "MX priority set to null": 'records: { app: { MX: [{ content: mx.example.com, priority: null }] } }',
     "SRV without port": 'records: { _sip._tcp: { SRV: [{ data: { priority: 10, weight: 5, target: sip.example.com } }] } }',
     "SRV port over 16 bits": 'records: { _sip._tcp: { SRV: [{ data: { priority: 10, weight: 5, port: 70000, target: sip.example.com } }] } }',
     "fractional SRV weight": 'records: { _sip._tcp: { SRV: [{ data: { priority: 10, weight: 1.5, port: 5060, target: sip.example.com } }] } }',

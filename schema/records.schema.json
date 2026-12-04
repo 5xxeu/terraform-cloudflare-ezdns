@@ -171,68 +171,124 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "proxied": {
           "description": "Proxied by Cloudflare (default: default_proxied)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "private_routing": {
           "description": "Private network routing to the origin (provider v5 only)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "IPv4 address",
@@ -254,68 +310,124 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "proxied": {
           "description": "Proxied by Cloudflare (default: default_proxied)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "private_routing": {
           "description": "Private network routing to the origin (provider v5 only)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "IPv6 address",
@@ -336,68 +448,124 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "proxied": {
           "description": "Proxied by Cloudflare (default: default_proxied)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "private_routing": {
           "description": "Private network routing to the origin (provider v5 only)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Target hostname, @ for the zone apex",
@@ -439,68 +607,124 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "proxied": {
           "description": "Proxied by Cloudflare (default: default_proxied)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "private_routing": {
           "description": "Private network routing to the origin (provider v5 only)",
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "name": {
           "description": "Name of a CNAME pointing to this name",
@@ -521,60 +745,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Name server hostname",
@@ -616,60 +882,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Hostname",
@@ -711,60 +1019,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Text value",
@@ -786,60 +1136,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Public key",
@@ -861,60 +1253,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Mail server hostname, . for a null MX (RFC 7505)",
@@ -981,60 +1415,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "content": {
           "description": "Value, e.g. letsencrypt.org",
@@ -1051,9 +1527,16 @@
         },
         "flags": {
           "description": "Flags (default: 0)",
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 255
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       }
     },
@@ -1069,60 +1552,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "CERT fields",
@@ -1193,60 +1718,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "DNSKEY fields",
@@ -1317,60 +1884,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "DS fields",
@@ -1441,60 +2050,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "HTTPS fields",
@@ -1545,35 +2196,84 @@
               ]
             },
             "value": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "mandatory": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "alpn": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "port": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 65535,
-                  "multipleOf": 1
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 65535,
+                      "multipleOf": 1
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
                 },
                 {
-                  "type": "string"
+                  "type": "null"
                 }
               ]
             },
             "ipv4hint": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "ech": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "ipv6hint": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         }
@@ -1591,60 +2291,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "LOC fields",
@@ -1752,48 +2494,76 @@
             "altitude": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "minimum": -100000,
-                  "maximum": 42849672.95
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": -100000,
+                      "maximum": 42849672.95
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
                 },
                 {
-                  "type": "string"
+                  "type": "null"
                 }
               ]
             },
             "size": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 90000000
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 90000000
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
                 },
                 {
-                  "type": "string"
+                  "type": "null"
                 }
               ]
             },
             "precision_horz": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 90000000
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 90000000
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
                 },
                 {
-                  "type": "string"
+                  "type": "null"
                 }
               ]
             },
             "precision_vert": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 90000000
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 90000000
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
                 },
                 {
-                  "type": "string"
+                  "type": "null"
                 }
               ]
             }
@@ -1813,60 +2583,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "NAPTR fields",
@@ -1905,13 +2717,34 @@
               ]
             },
             "flags": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "service": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "regex": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "replacement": {
               "description": "Hostname, . for none",
@@ -1955,60 +2788,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "SMIMEA fields",
@@ -2079,60 +2954,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "SRV fields",
@@ -2226,60 +3143,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "SSHFP fields",
@@ -2336,60 +3295,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "SVCB fields",
@@ -2440,35 +3441,84 @@
               ]
             },
             "value": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "mandatory": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "alpn": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "port": {
               "anyOf": [
                 {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 65535,
-                  "multipleOf": 1
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 65535,
+                      "multipleOf": 1
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
                 },
                 {
-                  "type": "string"
+                  "type": "null"
                 }
               ]
             },
             "ipv4hint": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "ech": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "ipv6hint": {
-              "type": "string"
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         }
@@ -2486,60 +3536,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "TLSA fields",
@@ -2611,60 +3703,102 @@
           "description": "TTL in seconds, 1 for automatic (default: default_ttl)",
           "anyOf": [
             {
-              "const": 1
+              "anyOf": [
+                {
+                  "const": 1
+                },
+                {
+                  "type": "integer",
+                  "minimum": 30,
+                  "maximum": 86400
+                }
+              ]
             },
             {
-              "type": "integer",
-              "minimum": 30,
-              "maximum": 86400
+              "type": "null"
             }
           ]
         },
         "key": {
           "description": "Stable key instead of the value in the record key, so changing the value updates the record in place",
-          "type": "string",
-          "pattern": "^\\S+$"
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\S+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "comment": {
           "description": "Comment shown in the Cloudflare dashboard (default: default_comment)",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "tags": {
           "description": "Tags, added to default_tags",
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "settings": {
           "description": "Record settings (provider v5 only)",
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "flatten_cname": {
-              "type": "boolean"
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "flatten_cname": {
+                  "type": "boolean"
+                },
+                "ipv4_only": {
+                  "type": "boolean"
+                },
+                "ipv6_only": {
+                  "type": "boolean"
+                }
+              }
             },
-            "ipv4_only": {
-              "type": "boolean"
-            },
-            "ipv6_only": {
-              "type": "boolean"
+            {
+              "type": "null"
             }
-          }
+          ]
         },
         "ignore_changes": {
           "description": "Attributes taken from the record in the zone instead of the configuration, for values changed outside Terraform (provider v5 only; the record is found by name and type)",
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "enum": [
-              "content",
-              "ttl",
-              "proxied",
-              "comment",
-              "tags"
-            ]
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "content",
+                  "ttl",
+                  "proxied",
+                  "comment",
+                  "tags"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "data": {
           "description": "URI fields",
