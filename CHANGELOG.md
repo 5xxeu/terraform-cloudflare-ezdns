@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- `import_existing = null` (an optional input passed through by a wrapper) is taken as `false`, like the other inputs with a default; before, the plan stopped with "Null condition"
+
 ## [3.0.1] - 2026-11-20
 
 ### Fixed
