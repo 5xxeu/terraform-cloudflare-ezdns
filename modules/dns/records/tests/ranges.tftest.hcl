@@ -340,6 +340,20 @@ run "svc_null_params" {
   }
 }
 
+# A required field set to null (an optional attribute left out) is missing: it would be
+# sent as null and left out of the comparison of the import
+run "required_field_null" {
+  command = plan
+
+  variables {
+    records = {
+      "_25._tcp.mail" = { TLSA = [{ data = { usage = null, selector = 1, matching_type = 1, certificate = "ab" } }] }
+    }
+  }
+
+  expect_failures = [var.records]
+}
+
 run "svc_alpn_with_spaces" {
   command = plan
 

@@ -247,7 +247,7 @@ variable "records" {
                   "lat_degrees", "lat_minutes", "lat_seconds", "lat_direction",
                   "long_degrees", "long_minutes", "long_seconds", "long_direction",
                 ]
-              }, kind, []), keys(coalesce(rec.data, {}))) : "${rec.source != null ? rec.source : "records[\"${base_name}\"][\"${raw_key}\"][${idx}]"}.data: missing field \"${field}\""],
+              }, kind, []), [for f, v in coalesce(rec.data, {}) : f if v != null]) : "${rec.source != null ? rec.source : "records[\"${base_name}\"][\"${raw_key}\"][${idx}]"}.data: missing field \"${field}\""],
             )
           ] if contains(["CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI"], kind)
         ]
@@ -292,7 +292,7 @@ variable "records" {
                   "lat_degrees", "lat_minutes", "lat_seconds", "lat_direction",
                   "long_degrees", "long_minutes", "long_seconds", "long_direction",
                 ]
-              }, kind, []), keys(coalesce(rec.data, {}))) : "${rec.source != null ? rec.source : "records[\"${base_name}\"][\"${raw_key}\"][${idx}]"}.data: missing field \"${field}\""],
+              }, kind, []), [for f, v in coalesce(rec.data, {}) : f if v != null]) : "${rec.source != null ? rec.source : "records[\"${base_name}\"][\"${raw_key}\"][${idx}]"}.data: missing field \"${field}\""],
             )
           ] if contains(["CERT", "DNSKEY", "DS", "HTTPS", "LOC", "NAPTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "URI"], kind)
         ]
