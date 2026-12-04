@@ -763,6 +763,14 @@ class UnmanagedTest(unittest.TestCase):
         change["change"]["importing"] = {"id": "zone/id-new"}
         self.assertEqual(run(with_report(plan(change), unmanaged=["id-new"]), *REPORT), [])
 
+    def test_record_imported_with_identity_passes(self):
+        # An import block with identity instead of an ID (Terraform 1.12 and later)
+        for after, identity in (({**APP, "id": "id-new"}, {"zone_id": "zone", "id": "id-new"}), (APP, {"zone_id": "zone", "id": "id-new"}),
+                                ({**APP, "id": "id-new"}, {})):
+            change = record(BASE.format("app"), ["no-op"], None, after)
+            change["change"]["importing"] = {"identity": identity}
+            self.assertEqual(run(with_report(plan(change), unmanaged=["id-new"]), *REPORT), [])
+
     def test_deleted_record_passes_and_forgotten_record_fails(self):
         p = with_report(plan(
             record(BASE.format("gone"), ["delete"], {**APP, "id": "id-gone"}, None),
