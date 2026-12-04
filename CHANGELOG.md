@@ -16,6 +16,7 @@ All notable changes to this project are documented in this file. The format is b
 
 - `examples/import` outputs the IDs of `import_ids` and `import_duplicates` without their keys, and the docs and the output descriptions say that the keys hold the values of records without a `key` (the origin address of a proxied record), so a root module output passes them on
 - The docs say that a structured record is matched by the `data` fields the configuration sets: a record in the zone with another field set too is matched (and imported), not reported as unmanaged
+- The release workflow builds and checks the archives in a job with read access only (it runs `terraform init`, which downloads the provider), and signs and publishes them in a second job that runs no code of the repository. The attestations are checked as before, with the signer workflow `release.yml`
 
 ## [3.0.1] - 2026-11-20
 
