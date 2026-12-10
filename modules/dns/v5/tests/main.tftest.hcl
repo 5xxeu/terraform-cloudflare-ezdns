@@ -260,9 +260,36 @@ run "names_in_lower_case_and_allowed_cname_conflicts" {
   }
 
   assert {
-    condition     = cloudflare_dns_record.record["community CNAME"].name == "community" && cloudflare_dns_record.record["community MX mx.example.net"].name == "community"
-    error_message = "The resource gets the name in lower case, and the listed CNAME conflict is accepted"
+    condition     = cloudflare_dns_record.record["community CNAME"].name == "community.example.com" && cloudflare_dns_record.record["community MX mx.example.net"].name == "community.example.com"
+    error_message = "The resource gets the fully qualified name in lower case, and the listed CNAME conflict is accepted"
   }
+}
+
+# Fully qualified names: provider 5.30 and later warn on a relative name or "@"
+run "fully_qualified_names" {
+  command = plan
+
+  variables {
+    records = {
+      "@"   = { A = [{ content = "192.0.2.1" }] }
+      "Web" = { ALIASES = [{ name = "www" }] }
+    }
+  }
+
+  assert {
+    condition     = cloudflare_dns_record.record["@ A 192.0.2.1"].name == "example.com" && cloudflare_dns_record.record["www CNAME"].name == "www.example.com"
+    error_message = "The resources must get the fully qualified names"
+  }
+}
+
+run "string_tags_of_a_grouped_record" {
+  command = plan
+
+  variables {
+    record_groups = { web = { records = { "app" = { A = [{ content = "192.0.2.1", tags = "team:web" }] } } } }
+  }
+
+  expect_failures = [var.record_groups]
 }
 
 run "minimum_ttl_from_the_plan_of_the_zone" {

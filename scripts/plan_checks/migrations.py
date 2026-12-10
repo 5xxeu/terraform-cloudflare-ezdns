@@ -16,7 +16,10 @@ from .helpers import ROOT, init, report, run, terraform
 # switched to v5. migrate-from-v4.tf moves the address from cloudflare_record to
 # cloudflare_dns_record, and the real provider v5 converts the instance (MoveResourceState,
 # which a mock provider does not do; the made-up token is never used, nothing is read with
-# -refresh=false): the plan has one move and no record to create or delete. Without
+# -refresh=false): the plan has one move and no record to create or delete. The v4 state
+# has the name as written and the v5 wrapper sends the fully qualified one: without a
+# refresh (which reads the name that Cloudflare stores, the fully qualified one) the plan
+# updates only the name, in place. Without
 # migrate-from-v4.tf there is no move: the plan fails (or would create the record)
 def v4_to_v5(directory, with_migration_file):
     config = '''terraform {
@@ -98,7 +101,11 @@ def main():
                 actions = sorted(c['change']['actions'][0] if len(c['change']['actions']) == 1 else '+'.join(c['change']['actions']) for c in changes)
                 moved = [c for c in changes if c.get('previous_address')]
                 if with_file:
-                    ok = (code == 0 and len(changes) == 1 and len(moved) == 1 and actions == ['no-op']
+                    differs = [k for k, v in moved[0]['change']['after'].items()
+                               if k in moved[0]['change']['before'] and moved[0]['change']['before'][k] != v] if moved else []
+                    ok = (code == 0 and len(changes) == 1 and len(moved) == 1
+                          and (actions == ['no-op'] or actions == ['update'] and differs == ['name']
+                               and moved[0]['change']['after']['name'] == 'www.example.com')
                           and moved[0]['type'] == 'cloudflare_dns_record' and moved[0]['previous_address'].endswith('cloudflare_record.record["www A 192.0.2.1"]'))
                 elif code == 0:
                     ok = not moved and 'create' in actions

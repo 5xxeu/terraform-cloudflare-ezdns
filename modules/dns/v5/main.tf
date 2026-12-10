@@ -98,7 +98,9 @@ resource "cloudflare_dns_record" "record" {
   for_each = local.effective_records
 
   zone_id = var.zone_id
-  name    = each.value.name
+  # Fully qualified, as Cloudflare stores it: provider 5.30 and later warn on a relative
+  # name (and on "@"); the keys keep the names as written
+  name    = each.value.fqdn
   type    = each.value.type
   content = each.value.content
 

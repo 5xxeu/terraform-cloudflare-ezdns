@@ -3,7 +3,10 @@
 from pathlib import Path
 import tempfile
 
-from .helpers import CHECKS, MESSAGES, ROOT, failed_with, init, report, run
+from .helpers import CHECKS, MESSAGES, ROOT, failed_with, failed_with_prefix, init, report, run
+
+# The start of the message of the check of names in modules/dns/records
+NAMES = "Names, prefixes and ALIASES must be valid DNS names"
 
 
 # The messages that take the context of the call, from modules/dns/checks alone
@@ -67,3 +70,30 @@ run "%s" {
                 init(directory)
                 result = run(['test', '-json'], directory)
                 report(f'{label}: {check} fails the plan', failed_with(result, message), result[1])
+
+    # Names that the idna submodule cannot convert (an empty name or prefix) reach the v5
+    # wrapper as written, and fail its check of names instead of an index error
+    for name, records in [('empty name', '{ "" = { A = [{ content = "192.0.2.1" }] } }'),
+                          ('empty prefix', '{ "@" = { ".MX" = [{ content = "mx.example.com", priority = 10 }] } }')]:
+        with tempfile.TemporaryDirectory(prefix='.plan-checks-', dir=ROOT) as tmp:
+            directory = Path(tmp)
+            (directory / 'versions.tf').write_text('terraform {\n  required_providers {\n    cloudflare = {\n      source = "cloudflare/cloudflare"\n    }\n    idna = {\n      source = "5xxeu/idna"\n    }\n  }\n}\n')
+            (directory / 'names.tftest.hcl').write_text('''mock_provider "cloudflare" {}
+
+run "names" {
+  command = plan
+
+  module {
+    source = "../modules/dns/idna"
+  }
+
+  variables {
+    zone_id   = "z"
+    zone_name = "example.com"
+    records   = %s
+  }
+}
+''' % records)
+            init(directory)
+            result = run(['test', '-json'], directory)
+            report(f'idna: {name} fails the check of names', failed_with_prefix(result, NAMES), result[1])

@@ -91,6 +91,20 @@ def failed_with(result, message):
     return False
 
 
+def failed_with_prefix(result, prefix):
+    """Like failed_with, for a message that starts with prefix"""
+    code, output = result
+    for line in output.splitlines():
+        try:
+            diagnostic = json.loads(line).get('diagnostic') or {}
+        except (ValueError, AttributeError):
+            continue
+        if (code != 0 and diagnostic.get('severity') == 'error' and diagnostic.get('summary') == 'Invalid value for variable'
+                and diagnostic.get('detail', '').startswith(prefix)):
+            return True
+    return False
+
+
 failed = []
 
 

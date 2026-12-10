@@ -131,9 +131,10 @@ def schema():
             "type": "object",
             "additionalProperties": False,
             "properties": {
-                "flatten_cname": {"type": "boolean"},
-                "ipv4_only": {"type": "boolean"},
-                "ipv6_only": {"type": "boolean"},
+                # optional(bool) in the module, so null too
+                "flatten_cname": nullable({"type": "boolean"}),
+                "ipv4_only": nullable({"type": "boolean"}),
+                "ipv6_only": nullable({"type": "boolean"}),
             },
         },
         "ignore_changes": {

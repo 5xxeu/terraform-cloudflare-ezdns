@@ -32,6 +32,7 @@ records:
     "HTTPS service parameters as fields": 'records: { "@": { HTTPS: [{ data: { priority: 1, target: ".", alpn: "h3,h2", port: 443, ipv4hint: "192.0.2.1" } }] } }',
     "ignore_changes": 'records: { _acme-challenge: { TXT: [{ content: init, key: acme, ignore_changes: [content, ttl] }] } }',
     "optional attributes and data fields set to null": 'records: { app: { A: [{ content: 192.0.2.1, ttl: null, proxied: null, key: null, comment: null, tags: null, settings: null, ignore_changes: null }], CAA: [{ content: letsencrypt.org, tag: issue, flags: null }], HTTPS: [{ data: { priority: 1, target: ".", value: null, alpn: null } }] } }',
+    "settings fields set to null": 'records: { app: { A: [{ content: 192.0.2.1, settings: { flatten_cname: null, ipv4_only: null, ipv6_only: null } }] } }',
     "data at the limits of their ranges": 'records: { _sip._tcp: { SRV: [{ data: { priority: 65535, weight: 0, port: 65535, target: sip.example.com } }] }, "@": { CAA: [{ content: letsencrypt.org, tag: issue, flags: 255 }] } }',
 }
 
