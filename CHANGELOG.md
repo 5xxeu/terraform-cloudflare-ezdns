@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-10
+
 ### Fixed
 
 - The records are sent to Cloudflare with their fully qualified names (`www.example.com`, the zone name for `@`), as Cloudflare stores them: provider 5.30.0 and later warn on every record with a relative name. The record keys, the addresses in the state and the outputs stay as they are
@@ -683,7 +685,8 @@ All notable changes to this project are documented in this file. The format is b
 - Inline aliases pointed to a relative name instead of the full hostname
 - Zone apex (`@`) handling for aliases and nested names
 
-[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...HEAD
+[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.3...HEAD
+[3.0.3]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v2.22.0...v3.0.0

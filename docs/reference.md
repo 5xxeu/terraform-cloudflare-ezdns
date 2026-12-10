@@ -42,7 +42,7 @@ Values that most records share can be set once for the module call, and overridd
 ```hcl
 module "dns" {
   source  = "5xxeu/ezdns/cloudflare"
-  version = "3.0.2"
+  version = "3.0.3"
 
   zone_id         = var.zone_id
   zone_name       = "example.com"
