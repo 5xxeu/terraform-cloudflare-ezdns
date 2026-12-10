@@ -114,3 +114,44 @@ run "require_keys_in_the_wrapper" {
 
   expect_failures = [var.require_keys]
 }
+
+# Tags of a grouped record that are not a list fail like in records, instead of being dropped
+run "string_tags_of_a_grouped_record" {
+  command = plan
+
+  variables {
+    record_groups = { web = { records = { "app" = { A = [{ content = "192.0.2.1", tags = "team:web" }] } } } }
+  }
+
+  expect_failures = [var.record_groups]
+}
+
+# The precondition of the resources of the v5 wrapper, without a provider
+run "private_routing_without_proxied" {
+  command = plan
+
+  variables {
+    records       = { "app" = { A = [{ content = "192.0.2.1", private_routing = true }] } }
+    record_groups = {}
+  }
+
+  expect_failures = [output.records]
+}
+
+run "private_routing_with_proxied" {
+  command = plan
+
+  variables {
+    records = {
+      "app" = { A = [{ content = "192.0.2.1", private_routing = true, proxied = true }] }
+      # proxied as in the zone, which compile does not read
+      "api" = { A = [{ content = "192.0.2.2", private_routing = true, ignore_changes = ["proxied"] }] }
+    }
+    record_groups = {}
+  }
+
+  assert {
+    condition     = output.records["app A 192.0.2.1"].private_routing && output.records["api A 192.0.2.2"].private_routing
+    error_message = "private_routing on a proxied record, or with proxied from the zone, must pass"
+  }
+}

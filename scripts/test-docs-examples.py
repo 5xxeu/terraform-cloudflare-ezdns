@@ -33,7 +33,13 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCE = re.compile(r'^(\s*)source\s*=\s*"5xxeu/ezdns/cloudflare(//modules/dns/v4)?"\s*$', re.M)
 VERSION = re.compile(r'^\s*version\s*=\s*"[^"]*"\s*\n', re.M)
 BEGIN, END = "<!-- BEGIN_RECORDS -->", "<!-- END_RECORDS -->"
-TEST = """mock_provider "cloudflare" {}
+# The looked-up zone has the name of a real zone: a made-up name without a dot is relative
+# to the provider (provider 5.30 and later warn on it)
+TEST = """mock_provider "cloudflare" {
+  mock_data "cloudflare_zone" {
+    defaults = { name = "example.com" }
+  }
+}
 
 variables {
   zone_id = "023e105f4ecef8ad9ca31a8372d0c353"

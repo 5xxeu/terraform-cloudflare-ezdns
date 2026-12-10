@@ -77,12 +77,14 @@ Each record is keyed in the state by its content, in the zone file format `<name
 | `AAAA` | `app AAAA 2001:db8::1` | the canonical address (RFC 5952: `2001:db8::1` for `2001:0DB8:0:0:0:0:0:1`) |
 | `MX`, `NS`, `PTR` | `@ MX mail.example.com` | the target in lower case without the trailing dot (`.` and `@` as written) |
 | `TXT` | `_dmarc TXT 21541c4e7044` | first 12 characters of the SHA-1 of the value as written (text is case-sensitive) |
-| Records with `data` (`SRV`, `TLSA`, ...) | `_sip._tcp SRV 9c61601f99e8` | first 12 characters of the SHA-1 of the data, with numbers in their shortest form (`5060` for `5060.0`), `target` and `replacement` in lower case without the trailing dot (except `.` and the URI of `URI` records); the service parameters of `HTTPS` and `SVCB` stay as written, in `value` or as fields |
+| Records with `data` (`SRV`, `TLSA`, ...) | `_sip._tcp SRV 9c61601f99e8` | first 12 characters of the SHA-1 of the data, with numbers in their shortest form (`5060` for `5060.0`), `target` and `replacement` in lower case without the trailing dot (except `.` and the URI of `URI` records); the service parameters of `HTTPS` and `SVCB` stay as written, in `value` or as fields; a field set to `null` is a part of the hash too |
 | `CNAME` and `ALIASES` | `www CNAME` | none: only one CNAME is allowed per name |
 | `CAA` | `app CAA issue letsencrypt.org` | the tag and the value as written |
 | Any record with `key` | `google._domainkey TXT dkim` | the key as written (`dkim` and `DKIM` are two keys) |
 
 `WWW` and `www`, or `Mail.Example.com.` and `mail.example.com` as an `MX` target, are one key: written twice, they fail at `plan` as duplicates. A short name and the fully qualified one (`www` and `www.example.com`, `@` and the zone name) stay two keys, since the key is known without the zone name (a zone created in the same `apply`); written for one record, they fail at `plan` as duplicates too.
+
+A field of `data` set to `null` (such as `alpn = null` from an object with optional attributes, or `alpn:` without a value in YAML) is sent to Cloudflare as not set, but the hash of the key includes it: adding or removing it gives the record a new key, and the plan replaces the record. Set a `key` first, or write `moved` blocks (`tools/moved-blocks.py` pairs such records).
 
 ```
 module.dns.module.v5.cloudflare_dns_record.record["app A 192.0.2.10"]

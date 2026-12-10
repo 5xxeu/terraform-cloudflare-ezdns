@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- The records are sent to Cloudflare with their fully qualified names (`www.example.com`, the zone name for `@`), as Cloudflare stores them: provider 5.30.0 and later warn on every record with a relative name. The record keys, the addresses in the state and the outputs stay as they are
+- `tags` of a record in `record_groups` that are not a list (`tags = "team:web"`) fail at plan; before, the record was created without them
+- The internationalized names submodule reports an empty name or prefix (`""`, `".MX"`) with the check of names of the v5 wrapper; before, the plan stopped with "Invalid index"
+- The JSON Schema accepts `null` for the fields of `settings` (`flatten_cname: null`), as the module does
+- The `compile` submodule fails a record with `private_routing` that is not proxied, as the v5 wrapper does; before, only the plan of the wrapper stopped
+
+### Changed
+
+- The docs say that a field of `data` set to `null` is a part of the record key: adding or removing it replaces the record
+
 ## [3.0.2] - 2026-12-04
 
 ### Fixed

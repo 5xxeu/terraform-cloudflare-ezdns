@@ -68,8 +68,10 @@ locals {
         for type, list in types : [
           for kind in [element(split(".", type), length(split(".", type)) - 1)] : {
             origin = origin
-            name   = local.ascii[name]
-            type   = length(split(".", type)) > 1 ? "${local.ascii[join(".", slice(split(".", type), 0, length(split(".", type)) - 1))]}.${kind}" : type
+            # An empty name or prefix is not in ascii (compact drops it): it is passed as
+            # written, so the v5 wrapper reports it
+            name = try(local.ascii[name], name)
+            type = length(split(".", type)) > 1 ? "${try(local.ascii[join(".", slice(split(".", type), 0, length(split(".", type)) - 1))], "")}.${kind}" : type
             # The conditions depend only on the attributes present, never on the values,
             # so an unknown target stays an unknown value of a known record. A target
             # without non-ASCII characters (also null) is kept as written

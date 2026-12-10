@@ -184,6 +184,8 @@ variable "record_groups" {
                   can(keys(record))
                   && length(setsubtract(keys(record), ["content", "name", "ttl", "proxied", "priority", "tag", "flags", "data", "key", "comment", "tags", "settings", "private_routing", "ignore_changes"])) == 0
                   && (try(record.settings, null) == null || length(setsubtract(try(keys(record.settings), ["?"]), ["flatten_cname", "ipv4_only", "ipv6_only"])) == 0)
+                  # prepare adds the group tags to a list (a string would be dropped)
+                  && (try(record.tags, null) == null || can([for tag in record.tags : tag]))
                 )
               ])
             ],
@@ -216,7 +218,8 @@ variable "record_groups" {
                     for index, record in list : concat(
                       can(keys(record)) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}] must be an object"],
                       [for attribute in setsubtract(try(keys(record), []), ["content", "name", "ttl", "proxied", "priority", "tag", "flags", "data", "key", "comment", "tags", "settings", "private_routing", "ignore_changes"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}]: unknown attribute \"${attribute}\""],
-                      [for attribute in setsubtract(try(keys(record.settings), []), ["flatten_cname", "ipv4_only", "ipv6_only"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].settings: unknown attribute \"${attribute}\""]
+                      [for attribute in setsubtract(try(keys(record.settings), []), ["flatten_cname", "ipv4_only", "ipv6_only"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].settings: unknown attribute \"${attribute}\""],
+                      try(record.tags, null) == null || can([for tag in record.tags : tag]) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].tags must be a list of strings"],
                     )
                   ]
                 ]),
