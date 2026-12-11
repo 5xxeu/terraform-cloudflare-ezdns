@@ -62,6 +62,14 @@ data "cloudflare_zone" "this" {
       condition     = var.zone_name != null || !can(regex("[^[:ascii:]]", self.name))
       error_message = "The zone ${jsonencode(self.name)} has an internationalized name, which Cloudflare returns in Unicode: set zone_name in Punycode (xn--mnchen-3ya.de for münchen.de; provider::idna::to_ascii of the 5xxeu/idna provider converts it)."
     }
+    # A zone_name of another zone would put the fully qualified names, and so the
+    # records, into that domain. Checked when the zone is read anyway (minimum_ttl =
+    # "auto"). A zone in Unicode is not compared: zone_name is in Punycode, and only
+    # the idna submodule can convert names
+    postcondition {
+      condition     = var.zone_name == null || can(regex("[^[:ascii:]]", self.name)) || lower(trimsuffix(var.zone_name == null ? "" : var.zone_name, ".")) == lower(trimsuffix(self.name, "."))
+      error_message = "zone_name ${jsonencode(var.zone_name)} is not the name of the zone of zone_id, ${jsonencode(self.name)}: set the name of that zone, or leave zone_name out to look it up."
+    }
   }
 }
 

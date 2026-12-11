@@ -38,7 +38,7 @@ tf() {
 # (the names themselves are not printed)
 qualified_names() {
     tf "$1" output -json record_names | jq -r --arg zone "${E2E_ZONE_NAME%.}" \
-        '"\([.[] | ascii_downcase | rtrimstr(".") | select(. == $zone or endswith("." + $zone))] | length) of \(length)"'
+        '($zone | ascii_downcase) as $zone | "\([.[] | ascii_downcase | rtrimstr(".") | select(. == $zone or endswith("." + $zone))] | length) of \(length)"'
 }
 
 # Deletes the records of this run. A failed destroy or sweep fails the run, also when

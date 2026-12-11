@@ -27,10 +27,11 @@ Version 2 changes the record keys in the state (see [Record Keys](record-model.m
    RESOURCE=cloudflare_record
    echo "jsonencode(${MODULE}.state_migration)" | terraform console \
      | jq -r --arg addr "$MODULE.$RESOURCE.record" '
+         def key: tojson | gsub("\\$\\{"; "$${") | gsub("%\\{"; "%%{");
          fromjson | to_entries[] |
          "moved {",
-         "  from = \($addr)[\(.key | tojson)]",
-         "  to   = \($addr)[\(.value | tojson)]",
+         "  from = \($addr)[\(.key | key)]",
+         "  to   = \($addr)[\(.value | key)]",
          "}", ""' \
      > dns_migration.tf
    ```
@@ -66,7 +67,7 @@ The `records` output of the root module, the wrappers and `modules/dns/compile` 
 - An output that passes `records` on needs `sensitive = true` next to its `value`, or Terraform rejects the configuration. Terraform 1.9.0 shows the value of an output that is not marked, so mark it on every version.
 - `for_each` over `module.dns.records` fails on later Terraform versions (checked on 1.16.4: "Invalid for_each argument", "module.dns.records has a sensitive value"), although 1.9.0 still accepts it, so a configuration that passes on 1.9.0 breaks with a newer Terraform. To keep the addresses of the resources that use it, give `for_each` a map with the same keys, taken with `nonsensitive(keys(...))` (it works on both, the keys are known at `plan`, also on the first one without a state, and the values stay sensitive), as in the example below. Expressions over `records` give sensitive results (`[for r in module.dns.records : r.fqdn]`): use `record_metadata` there, a list of the records without values (`id`, `zone_id`, `name`, `fqdn`, `type`, `ttl`, `proxied`, `priority`, `comment`, `tags`).
 - A key without an explicit `key` holds the value of the record, so the key of a proxied record shows its origin address. `nonsensitive(keys(...))` makes the keys visible in the plan, and the keys are already part of the addresses in the state. Give such records an explicit `key` if the plan is shared.
-- `name` in `records` and `record_metadata` is the fully qualified name in lower case, the same as `fqdn`. It was the name as written right after `apply` (`app`) and the fully qualified name after the next refresh, which made a configuration that reads `name` change its result between the two. Read `name` as `fqdn` now. The names of the records in Cloudflare and in the state do not change.
+- `name` in `records` and `record_metadata` is the fully qualified name in lower case, the same as `fqdn`. It was the name as written right after `apply` (`app`) and the fully qualified name after the next refresh, which made a configuration that reads `name` change its result between the two. Read `name` as `fqdn` now. The names of the records in Cloudflare and in the state do not change. The `records` output of `modules/dns/compile` keeps the short `name` (relative to the zone, in lower case; `fqdn` is the full name), and `compile` has no `record_metadata`: its records have no IDs, and their values are as configured.
 
 ```hcl
 module "dns" {

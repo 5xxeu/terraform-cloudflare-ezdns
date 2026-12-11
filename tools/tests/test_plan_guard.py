@@ -493,6 +493,18 @@ class PlanGuardTest(unittest.TestCase):
             self.assertEqual(run(p, "--allow-proxy-disable"), [])
             self.assertEqual(run(p, "--allow", BASE.format("app HTTPS x")), [])
 
+    def test_ipv4_mapped_address_of_a_hidden_address_fails(self):
+        # ::ffff:192.0.2.1 is the IPv4 address of a proxied record, in an AAAA record or a hint
+        web = {**WEB, "zone_id": "z"}
+        for change in ({"name": "origin", "type": "AAAA", "content": "::ffff:192.0.2.1", "proxied": False, "zone_id": "z"},
+                       {"name": "app", "type": "HTTPS", "data": {"priority": 1, "target": ".", "value": 'ipv6hint="::FFFF:C000:201"'}, "zone_id": "z"}):
+            p = plan(
+                record(BASE.format("web A 192.0.2.1"), ["no-op"], web, web),
+                record(BASE.format("new x"), ["create"], None, change),
+            )
+            self.assertTrue(run(p), change["type"])
+            self.assertEqual(run(p, "--allow-proxy-disable"), [])
+
     def test_hints_without_hidden_addresses_pass(self):
         svcb = {"name": "app", "type": "SVCB", "data": {"priority": 1, "target": ".", "value": 'ipv4hint="192.0.2.9"'}, "zone_id": "z"}
         p = plan(

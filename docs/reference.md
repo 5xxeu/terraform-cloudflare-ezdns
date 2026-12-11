@@ -81,7 +81,7 @@ Cloudflare supports record tags only on some plans and limits the length of comm
           + data     = null
           + fqdn     = "app.example.com"
           + id       = (known after apply)
-          + name     = "app"
+          + name     = "app.example.com"
           + priority = null
           + proxied  = false
           + ttl      = 3600
@@ -98,7 +98,7 @@ Cloudflare supports record tags only on some plans and limits the length of comm
             }
           + fqdn     = "_sip._tcp.example.com"
           + id       = (known after apply)
-          + name     = "_sip._tcp"
+          + name     = "_sip._tcp.example.com"
           + priority = 10
           + proxied  = false
           + ttl      = 3600
