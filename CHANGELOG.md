@@ -4,9 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.0.3] - 2026-12-11
+
 ### Fixed
 
-- The records are sent to Cloudflare with their fully qualified names (`www.example.com`, the zone name for `@`), as Cloudflare stores them: provider 5.30.0 and later warn on every record with a relative name. The record keys, the addresses in the state and the outputs stay as they are
+- The records are sent to Cloudflare with their fully qualified names (`www.example.com`, the zone name for `@`), as Cloudflare stores them: provider 5.30.0 and later warn on every record with a relative name. The record keys, the addresses in the state and the outputs stay as they are. A `zone_name` that is not the name of the zone of `zone_id` now puts the records themselves into that domain (before, only alias targets and other fully qualified names): if the first plan after the upgrade changes the `name` of records, fix `zone_name`
+- With `minimum_ttl = "auto"`, which reads the zone, a `zone_name` that is not the name of the zone of `zone_id` fails at plan (in any case, with or without the trailing dot; a zone with a name in Unicode is not compared)
+- `tools/plan-guard.py` takes an IPv4-mapped IPv6 address (`::ffff:192.0.2.1` in an `AAAA` record or in `ipv6hint`) as the IPv4 address in it, so a new unproxied record with the address of a proxied one fails; before, it passed without `--strict-proxy`
 - `tags` of a record in `record_groups` that are not a list (`tags = "team:web"`) fail at plan; before, the record was created without them
 - The internationalized names submodule reports an empty name or prefix (`""`, `".MX"`) with the check of names of the v5 wrapper; before, the plan stopped with "Invalid index"
 - The JSON Schema accepts `null` for the fields of `settings` (`flatten_cname: null`), as the module does
@@ -15,6 +19,8 @@ All notable changes to this project are documented in this file. The format is b
 ### Changed
 
 - The docs say that a field of `data` set to `null` is a part of the record key: adding or removing it replaces the record
+- The docs of `tools/plan-guard.py` say that without `--zone` a short name and its fully qualified form are two names, so give `--zone` for a plan with `-refresh=false` right after an apply of 3.0.2 or earlier
+- The example of the `records` output in the docs shows the fully qualified `name`, the docs of the upgrade to 3.0 say that `compile` has no `record_metadata` and keeps the short `name`, and the generated `moved` blocks of the upgrade to 2.x escape `${` and `%{` in keys
 
 ## [3.0.2] - 2026-12-04
 
@@ -683,7 +689,8 @@ All notable changes to this project are documented in this file. The format is b
 - Inline aliases pointed to a relative name instead of the full hostname
 - Zone apex (`@`) handling for aliases and nested names
 
-[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...HEAD
+[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.3...HEAD
+[3.0.3]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v2.22.0...v3.0.0

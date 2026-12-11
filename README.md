@@ -33,7 +33,7 @@ Each record becomes one Cloudflare DNS record, with a stable address in the Terr
 ```hcl
 module "dns" {
   source  = "5xxeu/ezdns/cloudflare"
-  version = "3.0.2"
+  version = "3.0.3"
 
   zone_id   = var.zone_id
   zone_name = "example.com"
@@ -108,7 +108,7 @@ Everything else (all record types, defaults, import of existing records, validat
 
    module "dns" {
      source  = "5xxeu/ezdns/cloudflare"
-     version = "3.0.2"
+     version = "3.0.3"
 
      zone_id   = var.zone_id
      zone_name = "example.com"
@@ -224,7 +224,7 @@ Limit the token to the zones it manages (Zone Resources, Include, Specific zone)
 
 If `zone_name` is not set, the module looks up the zone by `zone_id`, so the API token needs the `Zone:Read` permission. An internationalized zone (`münchen.de`) must set `zone_name` in Punycode (`xn--mnchen-3ya.de`): Cloudflare returns the names of such zones in Unicode, which cannot be used for the fully qualified names, so the lookup fails at `plan` with what to set. The [`idna` submodule](https://github.com/5xxeu/terraform-cloudflare-ezdns/blob/main/docs/recipes.md#internationalized-names) converts names, also the looked-up zone name, to Punycode.
 
-> **`zone_name` must be the name of the zone that `zone_id` refers to** (a trailing dot, as in zone files, is ignored). Setting it skips the lookup (no `Zone:Read` needed), and the module cannot check it: a wrong `zone_name` makes alias targets and fully qualified names point into another domain. Leave it unset when the token can read zones.
+> **`zone_name` must be the name of the zone that `zone_id` refers to** (a trailing dot, as in zone files, is ignored). Setting it skips the lookup (no `Zone:Read` needed), so the module checks it only when it reads the zone anyway (`minimum_ttl = "auto"`): a wrong `zone_name` puts the records, alias targets and other fully qualified names into another domain. Leave it unset when the token can read zones.
 
 The root module needs provider v5. The provider v4 wrapper is kept for existing configurations (what is supported and for how long: [Stability](#stability)). Provider v4 no longer gets new features, so new configurations should use v5 (the root module). See [Migrating from v4 to v5](https://github.com/5xxeu/terraform-cloudflare-ezdns/blob/main/docs/upgrading.md#from-provider-v4-to-v5).
 
@@ -237,7 +237,7 @@ The module is published as [`5xxeu/ezdns/cloudflare`](https://registry.terraform
 ```hcl
 module "dns" {
   source  = "5xxeu/ezdns/cloudflare"
-  version = "3.0.2"
+  version = "3.0.3"
   # ...
 }
 ```

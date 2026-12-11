@@ -292,6 +292,44 @@ run "string_tags_of_a_grouped_record" {
   expect_failures = [var.record_groups]
 }
 
+# zone_name must be the zone of zone_id: the records get their fully qualified names from it
+run "zone_name_of_another_zone" {
+  command = plan
+
+  override_data {
+    target = data.cloudflare_zone.this[0]
+    values = { name = "example.com", plan = { legacy_id = "free", name = "Free Website" } }
+  }
+
+  variables {
+    zone_name   = "dev.example.com"
+    minimum_ttl = "auto"
+    records     = { "www" = { A = [{ content = "192.0.2.1" }] } }
+  }
+
+  expect_failures = [data.cloudflare_zone.this]
+}
+
+run "zone_name_in_another_form" {
+  command = plan
+
+  override_data {
+    target = data.cloudflare_zone.this[0]
+    values = { name = "example.com", plan = { legacy_id = "free", name = "Free Website" } }
+  }
+
+  variables {
+    zone_name   = "EXAMPLE.com."
+    minimum_ttl = "auto"
+    records     = { "www" = { A = [{ content = "192.0.2.1" }] } }
+  }
+
+  assert {
+    condition     = length(cloudflare_dns_record.record) == 1
+    error_message = "zone_name in another case and with a trailing dot is the same zone"
+  }
+}
+
 run "minimum_ttl_from_the_plan_of_the_zone" {
   command = plan
 

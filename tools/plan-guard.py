@@ -136,7 +136,11 @@ def hidden_value(record):
     if rtype == "CNAME":
         return "CNAME " + content.rstrip(".").lower()
     try:
-        return "IP " + ipaddress.ip_address(content).compressed
+        address = ipaddress.ip_address(content)
+        # An IPv4-mapped IPv6 address (::ffff:192.0.2.1) publishes the IPv4 address in it
+        if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped:
+            address = address.ipv4_mapped
+        return "IP " + address.compressed
     except ValueError:
         return "IP " + content.lower()
 
