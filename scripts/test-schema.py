@@ -28,6 +28,7 @@ records:
   _sip._tcp:
     SRV: [{ data: { priority: "10", weight: "5", port: "5060", target: sip.example.com } }]
 """,
+    "number with an exponent as a string in data": 'records: { _sip._tcp: { SRV: [{ data: { priority: "1e1", weight: 5, port: "5.06e3", target: sip.example.com } }] } }',
     "empty records": "records: {}",
     "HTTPS service parameters as fields": 'records: { "@": { HTTPS: [{ data: { priority: 1, target: ".", alpn: "h3,h2", port: 443, ipv4hint: "192.0.2.1" } }] } }',
     "ignore_changes": 'records: { _acme-challenge: { TXT: [{ content: init, key: acme, ignore_changes: [content, ttl] }] } }',

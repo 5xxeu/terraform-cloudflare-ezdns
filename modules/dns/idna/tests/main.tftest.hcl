@@ -155,6 +155,17 @@ run "owned_names_with_a_misspelled_attribute" {
   expect_failures = [var.owned_names]
 }
 
+# A map would give its values, and { apps = "@" } the whole zone
+run "owned_names_with_a_map_instead_of_a_list" {
+  command = plan
+
+  variables {
+    owned_names = { include = { "läden" = "@" } }
+  }
+
+  expect_failures = [var.owned_names]
+}
+
 run "invalid_input_checked_by_the_wrapper" {
   command = plan
 

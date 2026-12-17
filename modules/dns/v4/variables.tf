@@ -329,7 +329,7 @@ variable "owned_names" {
   default = null
 
   validation {
-    condition     = var.owned_names == null || try(length(setsubtract(keys(var.owned_names), ["include", "exclude"])) == 0 && alltrue([for k, v in var.owned_names : v == null || alltrue([for n in v : can(regex("", n))])]), false)
+    condition     = var.owned_names == null || try(length(setsubtract(keys(var.owned_names), ["include", "exclude"])) == 0 && alltrue([for k, v in var.owned_names : v == null || !can(keys(v)) && alltrue([for n in v : can(regex("", n))])]), false)
     error_message = "owned_names takes include and exclude, lists of names: ${try(join(", ", [for a in setsubtract(keys(var.owned_names), ["include", "exclude"]) : "unknown attribute ${jsonencode(a)}"]), "")} in ${try(jsonencode(var.owned_names), "a value that is not an object")}"
   }
 
