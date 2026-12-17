@@ -23,7 +23,7 @@ of v5) are not paired: see the migration from provider v4 to v5 in docs/upgradin
 
 Python 3.8 or later, standard library only. Exit status: 0 when every deleted and
 created record is paired or has no counterpart, 1 when some need a choice by hand (the
-blocks for the others are written anyway), 2 when the plan cannot be read.
+blocks for the others are written anyway), 2 for invalid, incomplete, errored or unsupported plans.
 """
 
 import argparse
@@ -35,7 +35,10 @@ from decimal import Decimal, InvalidOperation
 
 RECORD_TYPES = ("cloudflare_dns_record", "cloudflare_record")
 # The actions of a change in a plan (terraform show -json)
-ACTIONS = {"no-op", "create", "read", "update", "delete", "forget"}
+ACTIONS = {
+    ("no-op",), ("create",), ("read",), ("update",), ("delete",), ("forget",),
+    ("delete", "create"), ("create", "delete"), ("forget", "create"), ("create", "forget"),
+}
 # Types whose content is a hostname, compared in lower case without the trailing dot
 HOSTNAME_TYPES = ("CNAME", "MX", "NS", "PTR")
 # Types identified by their content; the others by their data, when they have one
@@ -227,6 +230,13 @@ def main(argv=None):
     if not isinstance(plan, dict) or "format_version" not in plan or "planned_values" not in plan:
         print(f"moved-blocks: {args.plan} is not a plan in the JSON format of terraform show -json", file=sys.stderr)
         return 2
+    version = plan["format_version"]
+    if not isinstance(version, str) or re.fullmatch(r"1\.[0-9]+", version) is None:
+        print(f"moved-blocks: unsupported format_version {version!r}, expected 1.N", file=sys.stderr)
+        return 2
+    if plan.get("errored") is True or plan.get("complete") is False:
+        print("moved-blocks: generate a complete plan without errors before matching records", file=sys.stderr)
+        return 2
     changes = plan.get("resource_changes", [])
     if not isinstance(changes, list) or not all(isinstance(rc, dict) and isinstance(rc.get("address"), str) for rc in changes):
         print(f"moved-blocks: {args.plan}: resource_changes is not a list of changes", file=sys.stderr)
@@ -234,11 +244,12 @@ def main(argv=None):
     # The changes of records must have the shape of a plan: a wrong one (actions as a
     # string) would not fail below, but skip the change and give no moved block
     for rc in changes:
-        if rc.get("mode") != "managed" or rc.get("type") not in RECORD_TYPES:
+        if rc.get("type") not in RECORD_TYPES:
             continue
         change = rc.get("change")
         actions = change.get("actions") if isinstance(change, dict) else None
-        if not isinstance(actions, list) or not actions or not all(isinstance(a, str) and a in ACTIONS for a in actions) \
+        if rc.get("mode") not in ("managed", "data") or not isinstance(rc.get("address"), str) or not rc["address"] \
+                or not isinstance(actions, list) or not all(isinstance(a, str) for a in actions) or tuple(actions) not in ACTIONS \
                 or not all(isinstance(change.get(side), (dict, type(None))) for side in ("before", "after", "after_unknown")):
             print(f"moved-blocks: {args.plan}: the change of {rc['address']!r} does not have the shape of a plan", file=sys.stderr)
             return 2

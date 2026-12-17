@@ -41,6 +41,45 @@ def run(p, *argv):
 
 
 class PlanGuardTest(unittest.TestCase):
+    def test_require_forget_and_import_uses_final_record_once(self):
+        old = {**MX, "id": "m", "zone_id": "z"}
+        forget = record(BASE.format("@ MX old"), ["forget"], old, None)
+        for importing in ({"id": "z/m"}, {"identity": {"zone_id": "z", "id": "m"}}):
+            for name in ("@", "new"):
+                new = record(BASE.format(name + " MX new"), ["update"], old, {**old, "name": name, "priority": 20})
+                new["change"]["importing"] = importing
+                for changes in ((forget, new), (new, forget)):
+                    p = plan(*changes)
+                    self.assertEqual(run(p, "--zone", "example.com", "--require", name + ":MX"), [])
+                    self.assertTrue(run(p, "--zone", "example.com", "--require", "@:MX:2" if name == "@" else "@:MX"))
+
+    def test_require_reimport_out_of_scope_does_not_keep_stale_name(self):
+        old = {**MX, "id": "m", "zone_id": "z"}
+        forget = record(BASE.format("@ MX old"), ["forget"], old, None)
+        new = record("module.other.cloudflare_dns_record.new", ["update"], old, {**old, "name": "new"})
+        new["change"]["importing"] = {"id": "z/m"}
+        self.assertTrue(run(plan(forget, new), "--module", "module.dns", "--zone", "example.com", "--require", "@:MX"))
+
+    def test_reimport_protects_the_old_module_proxy(self):
+        old = {**WEB, "id": "m", "zone_id": "z"}
+        forget = record(BASE.format("app A old"), ["forget"], old, None)
+        new = record("module.other.cloudflare_dns_record.new", ["update"], old, {**old, "proxied": False})
+        new["change"]["importing"] = {"id": "z/m"}
+        self.assertIn("turns off the proxy", run(plan(new, forget), "--module", "module.dns")[0])
+
+    def test_create_and_forget_keeps_old_name_in_both_orders(self):
+        for actions in (["forget", "create"], ["create", "forget"]):
+            p = plan(record(BASE.format("app"), actions, WEB, {**WEB, "name": "other", "content": "192.0.2.2"}))
+            self.assertEqual(run(p, "--zone", "example.com", "--require", "web:A", "--require", "other:A"), [])
+
+    def test_literal_dns_wildcard_exempts_only_that_address(self):
+        star = record(BASE.format("* A web"), ["delete"], {**WEB, "name": "*"}, None)
+        other = record(BASE.format("app A web"), ["delete"], {**WEB, "name": "app"}, None)
+        p = plan(star, other)
+        problems = run(p, "--allow-exact", star["address"])
+        self.assertEqual(problems[1:], ["  " + other["address"]])
+        self.assertEqual(run(p, "--allow", star["address"]), [])
+
     def test_no_changes_pass(self):
         p = plan(record(BASE.format("@ MX mx.example.com"), ["no-op"], MX, MX))
         self.assertEqual(run(p, "--zone", "example.com", "--require", "@:MX"), [])
@@ -644,6 +683,14 @@ class PlanGuardTest(unittest.TestCase):
 
 
 class MainTest(unittest.TestCase):
+    def test_malformed_dns_change_cannot_pass_as_a_no_op(self):
+        r = record(BASE.format("web"), ["delete"], WEB, None)
+        bad = [{k: v for k, v in r.items() if k != field} for field in ("mode", "address")]
+        bad.append({**r, "change": {**r["change"], "actions": ["delete", "update"]}})
+        for change in bad:
+            with self.subTest(change=change), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(self.exit_code(plan(change)), 2)
+
     def exit_code(self, document, *args):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump(document, f)
@@ -738,6 +785,12 @@ APP = {"name": "app", "type": "A", "content": "192.0.2.1", "proxied": False}
 
 
 class UnmanagedTest(unittest.TestCase):
+    def test_unmanaged_sees_old_object_in_both_replacement_orders(self):
+        for actions in (["forget", "create"], ["create", "forget"]):
+            p = with_report(plan(record(BASE.format("app"), actions, {**APP, "id": "id-old"}, APP)),
+                            state_ids=["id-old"], matched=["id-old"])
+            self.assertEqual(run(p, *REPORT)[1:], ["  A app.example.com (id-old)"])
+
     def test_presumed_old_value_in_the_state_passes(self):
         # The old value of a record whose value changes is in the state
         p = with_report(plan(record(BASE.format("app"), ["update"], {**APP, "id": "id-old"}, {**APP, "content": "192.0.2.2"})),

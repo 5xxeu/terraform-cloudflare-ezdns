@@ -107,6 +107,9 @@ def load(path):
         print(f"zone-to-ezdns: cannot read {path}: {e}", file=sys.stderr)
         raise SystemExit(2) from None
     if isinstance(data, dict) and isinstance(data.get("result"), list):
+        if "success" in data and data["success"] is not True:
+            print(f"zone-to-ezdns: {path} is not a successful API response", file=sys.stderr)
+            raise SystemExit(2)
         # One page of a longer list would give the configuration of part of the zone
         info = data.get("result_info")
         total = info.get("total_count") if isinstance(info, dict) else None
@@ -133,7 +136,10 @@ def relative(name, zone):
     if name == zone:
         return "@"
     if name.endswith("." + zone):
-        return name[: -len(zone) - 1]
+        short = name[: -len(zone) - 1]
+        # The module treats a short name ending in the zone as already qualified.
+        # Keep the full owner to preserve names like api.example.com.example.com.
+        return name if short == zone or short.endswith("." + zone) else short
     return None
 
 
@@ -192,7 +198,9 @@ def convert(records, zone, default_ttl, stable_keys=False):
             rec["priority"] = whole(r["priority"], f"{label}: priority", 0, 65535)
         # Written both ways, so default_proxied or the defaults of a group do not change
         # a record of the zone
-        if rtype in PROXIABLE and isinstance(r.get("proxied"), bool):
+        if rtype in PROXIABLE and "proxied" in r:
+            if not isinstance(r["proxied"], bool):
+                raise ValueError(f"{label}: proxied must be a boolean")
             rec["proxied"] = r["proxied"]
         if rtype in PROXIABLE and "proxied" not in r:
             notes.append(f"{label}: the input does not say whether it is proxied, written as not proxied: check it")
@@ -203,8 +211,11 @@ def convert(records, zone, default_ttl, stable_keys=False):
             rec["ttl"] = ttl
         if r.get("comment"):
             rec["comment"] = r["comment"]
-        if r.get("tags"):
-            rec["tags"] = list(r["tags"])
+        tags = r.get("tags")
+        if tags is not None and (not isinstance(tags, list) or not all(isinstance(tag, str) for tag in tags)):
+            raise ValueError(f"{label}: tags must be a list of strings")
+        if tags:
+            rec["tags"] = list(tags)
         settings = {k: True for k in ("flatten_cname", "ipv4_only", "ipv6_only") if (r.get("settings") or {}).get(k) is True}
         if settings:
             rec["settings"] = settings

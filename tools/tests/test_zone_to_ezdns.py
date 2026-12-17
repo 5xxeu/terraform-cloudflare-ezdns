@@ -20,6 +20,20 @@ ZONE = json.loads((HERE / "fixtures" / "zone.json").read_text())["result"]
 
 
 class ConvertTest(unittest.TestCase):
+    def test_repeated_zone_suffix_keeps_the_full_owner(self):
+        names = ["example.com", "www.example.com", "example.com.example.com", "www.example.com.example.com"]
+        inputs = [dict(id=str(n), name=name.upper() + ".", type="TXT", content="ok") for n, name in enumerate(names)]
+        for stable in (False, True):
+            records, notes = z.convert(inputs, "Example.COM.", 3600, stable)
+            self.assertEqual(notes, [])
+            self.assertEqual(set(records), {"@", "www", *names[2:]})
+
+    def test_bad_proxy_and_tag_types_are_not_silently_converted(self):
+        app = dict(name="app.example.com", type="A", content="192.0.2.1", proxied=True)
+        for fields in ({"proxied": "true"}, {"proxied": None}, {"tags": "web"}, {"tags": [1]}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                z.convert([{**app, **fields}], "example.com", 3600)
+
     def setUp(self):
         self.records, self.notes = z.convert(ZONE, "example.com", 3600)
 
@@ -161,6 +175,16 @@ class ConvertTest(unittest.TestCase):
 
 
 class YamlTest(unittest.TestCase):
+    def test_unsuccessful_response_never_writes_an_empty_zone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "zone.json"
+            path.write_text(json.dumps({"success": False, "result": []}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as exc:
+                z.main([str(path), "--zone", "example.com"])
+            self.assertEqual(exc.exception.code, 2)
+            self.assertEqual(out.getvalue(), "")
+
     def test_values_are_quoted(self):
         records, _ = z.convert(ZONE, "example.com", 3600)
         out = z.to_yaml(records, "example.com", 0)
