@@ -98,8 +98,9 @@ def nullable(prop):
     return {**({"description": prop["description"]} if "description" in prop else {}), "anyOf": [rest, {"type": "null"}]}
 
 
-# A number written as a string, which Terraform converts ("5060", "5060.0", "5.06e3")
-NUMERIC_STRING = {"type": "string", "pattern": r"^-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?$"}
+# A number written as a string, in the forms tonumber reads ("5060", "+5060", "5060.",
+# ".5", "5.06e3"; not with spaces, hex digits or underscores)
+NUMERIC_STRING = {"type": "string", "pattern": r"^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$"}
 
 
 def number_or_string():

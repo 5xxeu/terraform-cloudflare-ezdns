@@ -829,6 +829,33 @@ run "owned_names_with_a_misspelled_attribute" {
 }
 
 # A map would give its values, and { apps = "@" } the whole zone
+# Explicit nulls keep the defaults (Terraform 1.9 evaluates both sides of ||)
+run "owned_names_with_explicit_nulls" {
+  command = plan
+
+  variables {
+    owned_names = { include = null, exclude = null }
+  }
+
+  assert {
+    condition     = join(",", module.records.diagnostics.owned_include) == "example.com" && length(module.records.diagnostics.owned_exclude) == 0
+    error_message = "include = null is the whole zone, exclude = null excludes nothing"
+  }
+}
+
+run "owned_names_with_a_null_include" {
+  command = plan
+
+  variables {
+    owned_names = { include = null, exclude = ["k8s"] }
+  }
+
+  assert {
+    condition     = join(",", module.records.diagnostics.owned_exclude) == "k8s.example.com"
+    error_message = "A null include keeps the default next to an exclude"
+  }
+}
+
 run "owned_names_with_a_map_instead_of_a_list" {
   command = plan
 
