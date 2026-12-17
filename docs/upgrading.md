@@ -39,6 +39,15 @@ Version 2 changes the record keys in the state (see [Record Keys](record-model.m
 3. Run `terraform plan`. It should only show records that have moved, with no records to add or destroy.
 4. Run `terraform apply`, then delete `dns_migration.tf`. The next `terraform plan` should show no changes.
 
+## To 3.1: Stricter Checks
+
+> **Configurations with a misspelled attribute in `owned_names` or `unmanaged_ignore`, a map as `tags` in `record_groups`, or `NS` and `A`/`AAAA` records on one name below the apex:** `plan` now fails for them.
+
+- `owned_names` and the entries of `unmanaged_ignore` were typed objects, so Terraform dropped an unknown attribute: `owned_names = { includes = ["apps"] }` managed the whole zone. Fix the name of the attribute; the plan may then report records outside `owned_names` that the misspelled one let through.
+- `tags = { role = "web" }` in `record_groups` gave the record the tag `web`. Write the tags as a list (`["role:web"]`); the first plan changes the tags of the record.
+- `NS` records below the apex delegate the name, and Cloudflare already rejected `A` and `AAAA` records on it at apply. Remove the `NS` records or the address records.
+- With `ignore_changes`, a DNS-only TTL below `minimum_ttl` and a null `MX` with a priority other than 0 now fail at plan instead of at apply.
+
 ## To 3.0
 
 Version 3.0 has breaking changes, so go through the list before changing `version`. Upgrade from the latest 2.x (a configuration on 1.x goes through 2.x first, see the [upgrade path](#upgrade-path); a configuration on provider v4 stays on the `v4` submodule, which 3.x keeps), and fix what does not need 3.0 on 2.x already.

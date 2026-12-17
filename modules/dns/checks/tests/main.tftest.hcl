@@ -15,6 +15,7 @@ variables {
   self_cnames         = []
   not_owned           = []
   cname_conflicts     = []
+  ns_conflicts        = []
   owned_include       = ["example.com"]
   owned_exclude       = []
   minimum_ttl         = 60
@@ -117,6 +118,16 @@ run "cname_conflicts" {
   }
 
   expect_failures = [var.cname_conflicts]
+}
+
+run "ns_conflicts" {
+  command = plan
+
+  variables {
+    ns_conflicts = ["\"blog.example.com\": A from records[\"blog\"][\"A\"][0], NS from records[\"blog\"][\"NS\"][0]"]
+  }
+
+  expect_failures = [var.ns_conflicts]
 }
 
 run "several_problems_fail_each_check" {

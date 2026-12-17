@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- A misspelled attribute of `owned_names` (`includes = ["apps"]`) or of an entry of `unmanaged_ignore` (`name_regex`, `types`) fails at plan; before, Terraform dropped it, so `owned_names` covered the whole zone and the entry ignored nothing. A name instead of a list (`include = "apps"`) and a map as `unmanaged_ignore` fail too
+- A map as `tags` of a record in `record_groups` or of `defaults` (`tags = { role = "web" }`) fails at plan; before, the record got only the values (`["web"]`)
+- With `ignore_changes`, the v5 wrapper checks the values it sends before apply: a record that is not proxied in the zone with a configured TTL below `minimum_ttl` (`proxied = true, ttl = 30, ignore_changes = ["proxied"]`), and a null `MX` from the zone (`.`) with the configured priority other than 0, fail at plan instead of at apply
+- `tools/plan-guard.py` takes both orders of a replacement with `destroy = false` (`["create", "forget"]` as well as `["forget", "create"]`) as a record kept in the zone, and counts a record that a `removed` block forgets and an `import` block adopts at another address in the same plan once, at its new address
+- `tools/moved-blocks.py` rejects errored and incomplete plans and a `format_version` other than `1.N` (exit status 2, no blocks written), as `plan-guard` does
+- `tools/zone-to-ezdns.py` keeps a name fully qualified when its short form would read as another name (`api.example.com.example.com` in the zone `example.com`), and stops with exit status 2 on an API response with `success` other than `true`, a `proxied` that is not a boolean, and `tags` that are not a list of strings
+- The JSON Schema rejects text in numeric fields of `data` (`port: sip`); numbers written as strings (`"5060"`) are still accepted, as the module takes them
+- README: the end-to-end test covers 14 of the 21 record types against a real zone; the other 7 are tested with a mocked provider
+
+### Added
+
+- A name below the zone apex with `NS` records (a delegated subdomain) and `A` or `AAAA` records fails at plan; Cloudflare rejects such address records at apply (error 81056)
+- `tools/plan-guard.py --allow-exact ADDRESS` exempts one literal address, for addresses with a DNS wildcard (`["* A web"]`), which `--allow` takes as a pattern
+
 ## [3.0.3] - 2026-12-11
 
 ### Fixed

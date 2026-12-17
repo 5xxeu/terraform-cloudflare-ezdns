@@ -163,8 +163,9 @@ module "v5" {
   allowed_cname_conflicts = [for n in var.allowed_cname_conflicts : can(regex("[^[:ascii:]]", n)) ? provider::idna::to_ascii(n) : n]
   minimum_ttl             = var.minimum_ttl
   require_keys            = var.require_keys
+  # owned_names is not typed (see variables.tf): an attribute left out or null keeps its
+  # default in the v5 wrapper
   owned_names = var.owned_names == null ? null : {
-    include = [for n in var.owned_names.include : can(regex("[^[:ascii:]]", n)) ? provider::idna::to_ascii(n) : n]
-    exclude = [for n in var.owned_names.exclude : can(regex("[^[:ascii:]]", n)) ? provider::idna::to_ascii(n) : n]
+    for attribute, names in var.owned_names : attribute => names == null ? null : [for n in names : can(regex("[^[:ascii:]]", n)) ? provider::idna::to_ascii(n) : n]
   }
 }

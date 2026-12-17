@@ -170,7 +170,7 @@ variable "record_groups" {
             && (try(g.defaults.ttl, null) == null || can(tonumber(g.defaults.ttl)) && !startswith(jsonencode(try(g.defaults.ttl, 0)), "\""))
             && (try(g.defaults.proxied, null) == null || contains(["true", "false"], jsonencode(try(g.defaults.proxied, false))))
             && (try(g.defaults.comment, null) == null || startswith(jsonencode(try(g.defaults.comment, "")), "\""))
-            && (try(g.defaults.tags, null) == null || alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]))
+            && (try(g.defaults.tags, null) == null || !can(keys(g.defaults.tags)) && alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]))
           ),
         ],
         [
@@ -184,8 +184,9 @@ variable "record_groups" {
                   can(keys(record))
                   && length(setsubtract(keys(record), ["content", "name", "ttl", "proxied", "priority", "tag", "flags", "data", "key", "comment", "tags", "settings", "private_routing", "ignore_changes"])) == 0
                   && (try(record.settings, null) == null || length(setsubtract(try(keys(record.settings), ["?"]), ["flatten_cname", "ipv4_only", "ipv6_only"])) == 0)
-                  # prepare adds the group tags to a list (a string would be dropped)
-                  && (try(record.tags, null) == null || can([for tag in record.tags : tag]))
+                  # prepare adds the group tags to a list (a string would be dropped, and a map would
+                  # give its values)
+                  && (try(record.tags, null) == null || !can(keys(record.tags)) && can([for tag in record.tags : tag]))
                 )
               ])
             ],
@@ -203,7 +204,7 @@ variable "record_groups" {
           try(g.defaults.ttl, null) == null || can(tonumber(g.defaults.ttl)) && !startswith(jsonencode(try(g.defaults.ttl, 0)), "\"") ? [] : ["record_groups[\"${group}\"].defaults.ttl must be a number"],
           try(g.defaults.proxied, null) == null || contains(["true", "false"], jsonencode(try(g.defaults.proxied, false))) ? [] : ["record_groups[\"${group}\"].defaults.proxied must be true or false"],
           try(g.defaults.comment, null) == null || startswith(jsonencode(try(g.defaults.comment, "")), "\"") ? [] : ["record_groups[\"${group}\"].defaults.comment must be a string"],
-          try(g.defaults.tags, null) == null || alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]) ? [] : ["record_groups[\"${group}\"].defaults.tags must be a list of strings"],
+          try(g.defaults.tags, null) == null || !can(keys(g.defaults.tags)) && alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]) ? [] : ["record_groups[\"${group}\"].defaults.tags must be a list of strings"],
           # g.records is read without try(): its result is unknown while any value is
           flatten([
             for records in [for attribute in try(keys(g), []) : g[attribute] if attribute == "records" && can(keys(g[attribute]))] : [
@@ -219,7 +220,7 @@ variable "record_groups" {
                       can(keys(record)) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}] must be an object"],
                       [for attribute in setsubtract(try(keys(record), []), ["content", "name", "ttl", "proxied", "priority", "tag", "flags", "data", "key", "comment", "tags", "settings", "private_routing", "ignore_changes"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}]: unknown attribute \"${attribute}\""],
                       [for attribute in setsubtract(try(keys(record.settings), []), ["flatten_cname", "ipv4_only", "ipv6_only"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].settings: unknown attribute \"${attribute}\""],
-                      try(record.tags, null) == null || can([for tag in record.tags : tag]) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].tags must be a list of strings"],
+                      try(record.tags, null) == null || !can(keys(record.tags)) && can([for tag in record.tags : tag]) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].tags must be a list of strings"],
                     )
                   ]
                 ]),
@@ -291,15 +292,21 @@ variable "report_unmanaged" {
 
 variable "unmanaged_ignore" {
   description = "With report_unmanaged: existing records that are expected in the zone and left out of the report, e.g. the TXT ownership records of external-dns: a record is left out when it matches all fields of an entry. name_regex is matched (RE2, unanchored: use ^ and $) against the fully qualified name in lower case without a trailing dot, types lists record types"
-  type = list(object({
-    name_regex = optional(string)
-    types      = optional(list(string))
-  }))
+  # Not a typed list: Terraform drops unknown attributes when it converts a value to an
+  # object type, so a misspelled name_regex (name_regexp) would leave an entry that
+  # ignores every record of its types. The attributes are checked here, and the records
+  # module types the value
+  type     = any
   default  = []
   nullable = false
 
   validation {
-    condition     = alltrue([for i in var.unmanaged_ignore : (i.name_regex != null || i.types != null) && (i.name_regex == null ? true : i.name_regex != "" && can(regexall(i.name_regex, ""))) && length(setsubtract(coalesce(i.types, []), ["A", "AAAA", "CAA", "CERT", "CNAME", "DNSKEY", "DS", "HTTPS", "LOC", "MX", "NAPTR", "NS", "OPENPGPKEY", "PTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "TXT", "URI"])) == 0])
+    condition     = try(!can(keys(var.unmanaged_ignore)) && alltrue([for i in var.unmanaged_ignore : length(setsubtract(keys(i), ["name_regex", "types"])) == 0]), false)
+    error_message = "unmanaged_ignore takes a list of entries with name_regex and types:\n${join("\n", try(can(keys(var.unmanaged_ignore)) ? ["a map, not a list"] : flatten([for index, i in var.unmanaged_ignore : can(keys(i)) ? [for a in setsubtract(keys(i), ["name_regex", "types"]) : "unmanaged_ignore[${index}]: unknown attribute ${jsonencode(a)}"] : ["unmanaged_ignore[${index}] is not an object"]]), ["not a list of entries"]))}"
+  }
+
+  validation {
+    condition     = try(alltrue([for i in var.unmanaged_ignore : (try(i.name_regex, null) != null || try(i.types, null) != null) && (try(i.name_regex, null) == null ? true : try(i.name_regex != "" && can(regexall(i.name_regex, "")), false)) && length(try(setsubtract(i.types, ["A", "AAAA", "CAA", "CERT", "CNAME", "DNSKEY", "DS", "HTTPS", "LOC", "MX", "NAPTR", "NS", "OPENPGPKEY", "PTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "TXT", "URI"]), [])) == 0]), true)
     error_message = "Every unmanaged_ignore entry needs name_regex (a valid, non-empty RE2 expression; an empty one matches every name, leave it out and use types) or types (record types such as TXT), or both."
   }
 }
@@ -357,11 +364,16 @@ variable "allowed_cname_conflicts" {
 
 variable "owned_names" {
   description = "The part of the zone that this module call manages: names in include and below them, except names in exclude and below them (e.g. include = [\"apps\"], exclude = [\"k8s.apps\"]). Configured records outside it fail at plan, and only existing records inside it are reported as unmanaged. Names like in records (in Unicode or Punycode; checked after the conversion), compared fully qualified and case-insensitively, by whole labels (\"apps\" covers \"x.apps\", not \"myapps\"). null: the whole zone"
-  type = object({
-    include = optional(list(string), ["@"])
-    exclude = optional(list(string), [])
-  })
+  # Not a typed object: Terraform drops unknown attributes when it converts a value to an
+  # object type, so a misspelled include (includes) would leave the default, the whole
+  # zone. The attributes are checked here, and the records module types the value
+  type    = any
   default = null
+
+  validation {
+    condition     = var.owned_names == null || try(length(setsubtract(keys(var.owned_names), ["include", "exclude"])) == 0 && alltrue([for k, v in var.owned_names : v == null || alltrue([for n in v : can(regex("", n))])]), false)
+    error_message = "owned_names takes include and exclude, lists of names: ${try(join(", ", [for a in setsubtract(keys(var.owned_names), ["include", "exclude"]) : "unknown attribute ${jsonencode(a)}"]), "")} in ${try(jsonencode(var.owned_names), "a value that is not an object")}"
+  }
 }
 
 variable "minimum_ttl" {

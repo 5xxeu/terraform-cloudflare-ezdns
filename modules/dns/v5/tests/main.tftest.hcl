@@ -292,6 +292,41 @@ run "string_tags_of_a_grouped_record" {
   expect_failures = [var.record_groups]
 }
 
+# A map of tags would give its values only ({ role = "web" } as ["web"])
+run "map_tags_of_a_grouped_record" {
+  command = plan
+
+  variables {
+    record_groups = { web = { records = { "app" = { A = [{ content = "192.0.2.1", tags = { role = "web" } }] } } } }
+  }
+
+  expect_failures = [var.record_groups]
+}
+
+run "map_tags_in_group_defaults" {
+  command = plan
+
+  variables {
+    record_groups = { web = { defaults = { tags = { role = "web" } }, records = { "app" = { A = [{ content = "192.0.2.1" }] } } } }
+  }
+
+  expect_failures = [var.record_groups]
+}
+
+run "set_tags_of_a_grouped_record" {
+  command = plan
+
+  variables {
+    records       = {}
+    record_groups = { web = { defaults = { tags = toset(["team:web"]) }, records = { "app" = { A = [{ content = "192.0.2.1", tags = toset(["role:web"]) }] } } } }
+  }
+
+  assert {
+    condition     = join(",", cloudflare_dns_record.record["app A 192.0.2.1"].tags) == "role:web,team:web"
+    error_message = "Tags given as sets are taken"
+  }
+}
+
 # zone_name must be the zone of zone_id: the records get their fully qualified names from it
 run "zone_name_of_another_zone" {
   command = plan
@@ -778,6 +813,64 @@ run "owned_names_in_the_wrapper" {
   }
 
   expect_failures = [var.owned_names]
+}
+
+# owned_names and unmanaged_ignore are not typed in the wrapper: Terraform would drop a
+# misspelled attribute when it converts the value, and the defaults would cover the
+# whole zone (owned_names) or every record of a type (unmanaged_ignore)
+run "owned_names_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    owned_names = { includes = ["apps"] }
+  }
+
+  expect_failures = [var.owned_names]
+}
+
+run "owned_names_with_a_name_instead_of_a_list" {
+  command = plan
+
+  variables {
+    owned_names = { include = "apps" }
+  }
+
+  expect_failures = [var.owned_names]
+}
+
+run "unmanaged_ignore_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    unmanaged_ignore = [{ name_regexp = "^_acme-challenge[.]", types = ["TXT"] }]
+  }
+
+  expect_failures = [var.unmanaged_ignore]
+}
+
+run "unmanaged_ignore_as_a_map" {
+  command = plan
+
+  variables {
+    unmanaged_ignore = { name_regex = "^_acme-challenge[.]" }
+  }
+
+  expect_failures = [var.unmanaged_ignore]
+}
+
+run "policies_in_every_accepted_form" {
+  command = plan
+
+  variables {
+    owned_names      = { exclude = ["k8s"] }
+    unmanaged_ignore = [{ types = ["TXT"] }, { name_regex = "^_acme-challenge[.]" }, { name_regex = "^x[.]", types = null }]
+    records          = { "app" = { A = [{ content = "192.0.2.1" }] } }
+  }
+
+  assert {
+    condition     = join(",", module.records.diagnostics.owned_include) == "example.com" && join(",", module.records.diagnostics.owned_exclude) == "k8s.example.com" && length(cloudflare_dns_record.record) == 1
+    error_message = "An owned_names without include covers the zone apex, as before, and entries of unmanaged_ignore may have different attributes"
+  }
 }
 
 # records: [] or record_groups: [] in YAML is a list: it must stop the plan, not pass

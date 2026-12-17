@@ -568,6 +568,44 @@ run "cname_at_apex_with_a" {
   }
 }
 
+# NS below the apex delegates the name: A and AAAA there are rejected by Cloudflare
+run "ns_delegation_with_address_records" {
+  command = plan
+
+  variables {
+    records = {
+      "blog" = {
+        NS   = [{ content = "ns1.example.net" }]
+        A    = [{ content = "192.0.2.1" }]
+        AAAA = [{ content = "2001:db8::1" }]
+      }
+    }
+  }
+
+  assert {
+    condition     = output.diagnostics.ns_conflicts == ["\"blog.example.com\": A from records[\"blog\"][\"A\"][0], AAAA from records[\"blog\"][\"AAAA\"][0], NS from records[\"blog\"][\"NS\"][0]"]
+    error_message = "A and AAAA on a delegated name are reported"
+  }
+}
+
+# NS at the apex, DS next to NS, and names below the delegation are not conflicts
+run "ns_without_conflicts" {
+  command = plan
+
+  variables {
+    records = {
+      "@"        = { NS = [{ content = "ns1.example.net" }], A = [{ content = "192.0.2.1" }] }
+      "blog"     = { NS = [{ content = "ns1.example.net" }], DS = [{ data = { key_tag = 2371, algorithm = 13, digest_type = 2, digest = "1F987CC6583E92DF0890718C42" } }] }
+      "www.blog" = { A = [{ content = "192.0.2.2" }] }
+    }
+  }
+
+  assert {
+    condition     = length(output.diagnostics.ns_conflicts) == 0
+    error_message = "Only A and AAAA on a delegated name below the apex are conflicts"
+  }
+}
+
 run "cname_at_apex_with_a_allowed" {
   command = plan
 

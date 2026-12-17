@@ -69,6 +69,13 @@ locals {
     if length([for r in group : r if r.type == "CNAME"]) > 1
     || (lookup(local.cname_shared_names, name, false) && !lookup(local.allowed_cname_names, name, false))
   ]
+  # NS records below the zone apex delegate the name to another zone, and Cloudflare
+  # rejects A and AAAA records on that name (error 81056; a CNAME there is a conflict
+  # above). Other types next to NS (DS) and names below the delegation are not checked
+  ns_conflicts = [
+    for name, group in local.by_name : "\"${name}\": ${join(", ", [for r in group : "${r.type} from ${r.source}"])}"
+    if name != lower(local.zone) && anytrue([for r in group : r.type == "NS"]) && anytrue([for r in group : contains(["A", "AAAA"], r.type)])
+  ]
   # TTLs below minimum_ttl (records that are not proxied; 1 means automatic), and a
   # default_ttl below it even when no record uses it. The plan is not known here, so a
   # zone on Enterprise opts in with minimum_ttl = 30

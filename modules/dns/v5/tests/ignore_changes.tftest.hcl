@@ -38,7 +38,7 @@ override_module {
     state_migration = {}
     diagnostics = {
       duplicates  = [], same_values = [], low_ttls = [], missing_keys = [], misplaced_wildcards = [], long_names = [],
-      self_cnames = [], not_owned = [], cname_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
+      self_cnames = [], not_owned = [], cname_conflicts = [], ns_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
     }
     import_record_ids         = {}
     import_duplicates         = {}
@@ -117,7 +117,7 @@ run "private_routing_with_proxied_from_the_zone" {
       state_migration = {}
       diagnostics = {
         duplicates  = [], same_values = [], low_ttls = [], missing_keys = [], misplaced_wildcards = [], long_names = [],
-        self_cnames = [], not_owned = [], cname_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
+        self_cnames = [], not_owned = [], cname_conflicts = [], ns_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
       }
       import_record_ids         = {}
       import_duplicates         = {}
@@ -156,7 +156,155 @@ run "private_routing_with_unproxied_record_in_the_zone" {
       state_migration = {}
       diagnostics = {
         duplicates  = [], same_values = [], low_ttls = [], missing_keys = [], misplaced_wildcards = [], long_names = [],
-        self_cnames = [], not_owned = [], cname_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
+        self_cnames = [], not_owned = [], cname_conflicts = [], ns_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
+      }
+      import_record_ids         = {}
+      import_duplicates         = {}
+      ambiguous_matches         = {}
+      unmanaged_records         = []
+      presumed_previous_records = []
+      matched_records           = []
+    }
+  }
+
+  expect_failures = [cloudflare_dns_record.record]
+}
+
+# The effective TTL of a DNS-only record: proxied from the zone, TTL from the configuration
+run "low_ttl_with_unproxied_record_in_the_zone" {
+  command = plan
+
+  override_module {
+    target = module.records
+    outputs = {
+      flat_records = {
+        "on A on" = {
+          name           = "on", fqdn = "on.example.com", type = "A", content = "192.0.2.1", ttl = 30, proxied = true,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = null, data = null,
+          ignore_changes = ["proxied"]
+        }
+      }
+      live_records = {
+        "on A on" = {
+          id  = "id-on", name = "on.example.com", type = "A", content = "192.0.2.1", priority = null, data = null,
+          ttl = 300, proxied = false, comment = null, tags = null
+        }
+      }
+      state_migration = {}
+      diagnostics = {
+        duplicates  = [], same_values = [], low_ttls = [], missing_keys = [], misplaced_wildcards = [], long_names = [],
+        self_cnames = [], not_owned = [], cname_conflicts = [], ns_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
+      }
+      import_record_ids         = {}
+      import_duplicates         = {}
+      ambiguous_matches         = {}
+      unmanaged_records         = []
+      presumed_previous_records = []
+      matched_records           = []
+    }
+  }
+
+  expect_failures = [cloudflare_dns_record.record]
+}
+
+run "effective_ttls_that_pass" {
+  command = plan
+
+  override_module {
+    target = module.records
+    outputs = {
+      flat_records = {
+        # TTL 30 stays proxied in the zone
+        "a A a" = {
+          name           = "a", fqdn = "a.example.com", type = "A", content = "192.0.2.1", ttl = 30, proxied = false,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = null, data = null,
+          ignore_changes = ["proxied"]
+        }
+        # TTL 1 (automatic) and 60 are DNS-only TTLs the zone takes
+        "b A b" = {
+          name           = "b", fqdn = "b.example.com", type = "A", content = "192.0.2.2", ttl = 1, proxied = true,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = null, data = null,
+          ignore_changes = ["proxied"]
+        }
+        "c A c" = {
+          name           = "c", fqdn = "c.example.com", type = "A", content = "192.0.2.3", ttl = 60, proxied = true,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = null, data = null,
+          ignore_changes = ["proxied"]
+        }
+        # A TTL from the zone: the check of the configuration does not see it
+        "d A d" = {
+          name           = "d", fqdn = "d.example.com", type = "A", content = "192.0.2.4", ttl = 300, proxied = false,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = null, data = null,
+          ignore_changes = ["ttl"]
+        }
+        # No record in the zone yet: the configuration as it is
+        "e A e" = {
+          name           = "e", fqdn = "e.example.com", type = "A", content = "192.0.2.5", ttl = 30, proxied = true,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = null, data = null,
+          ignore_changes = ["proxied"]
+        }
+      }
+      live_records = {
+        "a A a" = {
+          id  = "id-a", name = "a.example.com", type = "A", content = "192.0.2.1", priority = null, data = null,
+          ttl = 1, proxied = true, comment = null, tags = null
+        }
+        "b A b" = {
+          id  = "id-b", name = "b.example.com", type = "A", content = "192.0.2.2", priority = null, data = null,
+          ttl = 1, proxied = false, comment = null, tags = null
+        }
+        "c A c" = {
+          id  = "id-c", name = "c.example.com", type = "A", content = "192.0.2.3", priority = null, data = null,
+          ttl = 60, proxied = false, comment = null, tags = null
+        }
+        "d A d" = {
+          id  = "id-d", name = "d.example.com", type = "A", content = "192.0.2.4", priority = null, data = null,
+          ttl = 120, proxied = false, comment = null, tags = null
+        }
+      }
+      state_migration = {}
+      diagnostics = {
+        duplicates  = [], same_values = [], low_ttls = [], missing_keys = [], misplaced_wildcards = [], long_names = [],
+        self_cnames = [], not_owned = [], cname_conflicts = [], ns_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
+      }
+      import_record_ids         = {}
+      import_duplicates         = {}
+      ambiguous_matches         = {}
+      unmanaged_records         = []
+      presumed_previous_records = []
+      matched_records           = []
+    }
+  }
+
+  assert {
+    condition     = cloudflare_dns_record.record["a A a"].ttl == 1 && cloudflare_dns_record.record["b A b"].ttl == 1 && cloudflare_dns_record.record["c A c"].ttl == 60 && cloudflare_dns_record.record["d A d"].ttl == 120 && cloudflare_dns_record.record["e A e"].ttl == 1
+    error_message = "DNS-only TTLs of 1 or at least the minimum, and proxied records, pass"
+  }
+}
+
+run "null_mx_from_the_zone_with_the_configured_priority" {
+  command = plan
+
+  override_module {
+    target = module.records
+    outputs = {
+      flat_records = {
+        "@ MX mx" = {
+          name           = "@", fqdn = "example.com", type = "MX", content = "mx.example.net", ttl = 300, proxied = false,
+          comment        = null, tags = [], settings = null, private_routing = null, priority = 10, data = null,
+          ignore_changes = ["content"]
+        }
+      }
+      live_records = {
+        "@ MX mx" = {
+          id  = "id-mx", name = "example.com", type = "MX", content = ".", priority = 0, data = null,
+          ttl = 300, proxied = false, comment = null, tags = null
+        }
+      }
+      state_migration = {}
+      diagnostics = {
+        duplicates  = [], same_values = [], low_ttls = [], missing_keys = [], misplaced_wildcards = [], long_names = [],
+        self_cnames = [], not_owned = [], cname_conflicts = [], ns_conflicts = [], owned_include = ["example.com"], owned_exclude = [], minimum_ttl = 60
       }
       import_record_ids         = {}
       import_duplicates         = {}

@@ -131,6 +131,30 @@ run "record_groups_and_owned_names" {
   }
 }
 
+run "owned_names_without_include" {
+  command = plan
+
+  variables {
+    records     = { "läden" = { A = [{ content = "192.0.2.3" }] } }
+    owned_names = { exclude = ["bücher"] }
+  }
+
+  assert {
+    condition     = keys(module.v5.records) == ["xn--lden-loa A 192.0.2.3"]
+    error_message = "An owned_names without include keeps the default, the whole zone"
+  }
+}
+
+run "owned_names_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    owned_names = { includes = ["läden"] }
+  }
+
+  expect_failures = [var.owned_names]
+}
+
 run "invalid_input_checked_by_the_wrapper" {
   command = plan
 

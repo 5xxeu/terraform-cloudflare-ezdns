@@ -4,7 +4,7 @@ Part of the documentation of [ezdns](../README.md).
 
 The `records` input (and the records of `record_groups`) is validated before any API call. The module checks the structure, the ranges of numeric fields and invariants that hold for every zone; what values mean (which DNSKEY algorithms exist, whether a TLSA certificate matches) is left to the Cloudflare API:
 
-- Record attributes must be known: a misspelled attribute such as `proxid = true` fails with `records["app"]["A"][0]: unknown attribute "proxid"` instead of being ignored, and the same for `settings`
+- Record attributes must be known: a misspelled attribute such as `proxid = true` fails with `records["app"]["A"][0]: unknown attribute "proxid"` instead of being ignored, and the same for `settings`, `owned_names` (`include`, `exclude`) and the entries of `unmanaged_ignore` (`name_regex`, `types`); `tags` must be a list or a set of strings, also in `record_groups` and their `defaults` (a map would give only its values)
 
 - Supported record types: see [Record Types](record-model.md#record-types), plus `ALIASES` (with an optional prefix, e.g. `"_acme-challenge.TXT"`)
 - Records defined by `content` must have a non-empty `content`
@@ -38,6 +38,8 @@ The `records` input (and the records of `record_groups`) is validated before any
   ```
 
   The listed names must be valid names, written like the names in `records`.
+- `NS` records below the zone apex delegate their name to another zone, and Cloudflare rejects `A` and `AAAA` records on that name ([error 81056](https://developers.cloudflare.com/dns/manage-dns-records/troubleshooting/existing-ns-record/)); such a name fails the plan. A `CNAME` there is a `CNAME` conflict (above). `DS` next to `NS` and names below the delegated name are not checked
+- With [`ignore_changes`](record-model.md#values-changed-outside-terraform), attributes come from the record in the zone, so a combination that the checks above did not see can reach the provider; the v5 wrapper checks the values it sends before apply: the TTL of a record that is not proxied (`1` or at least `minimum_ttl`, also when `proxied` comes from the zone), and `priority` 0 of a null `MX` whose content comes from the zone
 
 A failed check stops the plan and lists every record that fails it, with where it is defined:
 
