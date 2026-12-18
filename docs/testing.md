@@ -54,7 +54,7 @@ time terraform -chdir=tests/bench/import plan -var hosts=1000
 
 Measured on 2026-10-18 with Terraform 1.16.4 on an Apple M2 Pro: 1,000 hosts (3,000 configured and 4,000 existing records) take about 7 seconds, 500 hosts about 3 seconds, and the time grows linearly. Up to 2.14.0 the comparison was quadratic: 500 hosts took 65 seconds, 1,000 hosts more than 4 minutes.
 
-`tests/bench/groups` measures the merge of `record_groups` and the checks of the records on the `compile` module: `hosts` names (default 1,000, at most 1,024) with an A record each, `groups` groups (default 10) with a TXT record on `hosts` names each, half of them also in `records`, and a CNAME conflict, listed in `allowed_cname_conflicts`, on every tenth name:
+`tests/bench/groups` measures the merge of `record_groups` and the checks of the records on the `compile` module: `hosts` names (default 1,000, at most 1,024) with an A record each, `groups` groups (default 10) with a TXT record on `hosts` names each, half of them also in `records`, and a CNAME conflict, listed in `allowed_cname_conflicts`, on every tenth name (a CNAME and a TXT record there instead of the A record, which Cloudflare rejects next to a CNAME):
 
 ```sh
 terraform -chdir=tests/bench/groups init

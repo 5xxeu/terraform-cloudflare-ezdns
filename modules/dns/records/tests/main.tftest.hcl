@@ -623,6 +623,9 @@ run "cname_at_apex_with_a_allowed" {
     condition     = length(output.flat_records) == 2
     error_message = "allowed_cname_conflicts must let an apex CNAME next to an A record through"
   }
+
+  # Cloudflare rejects A next to a CNAME, also at the apex: a warning, not an error
+  expect_failures = [check.allowed_cname_conflicts_without_addresses]
 }
 
 run "cname_at_apex_by_zone_name" {
@@ -810,6 +813,33 @@ run "allowed_cname_conflict_listed" {
     condition     = length(output.flat_records) == 4
     error_message = "Listed names may have a CNAME next to other records"
   }
+}
+
+# A listed name lets A and AAAA through next to a CNAME, which Cloudflare rejects: the
+# plan goes on with a warning
+run "allowed_cname_conflict_with_address_records" {
+  command = plan
+
+  variables {
+    records = {
+      "community" = {
+        CNAME = [{ content = "forum.example.net" }]
+        AAAA  = [{ content = "2001:db8::1" }]
+      }
+      "shop" = {
+        CNAME = [{ content = "shop.example.net" }]
+        TXT   = [{ content = "v=spf1 -all" }]
+      }
+    }
+    allowed_cname_conflicts = ["community", "shop"]
+  }
+
+  assert {
+    condition     = length(output.flat_records) == 4 && length(output.diagnostics.cname_conflicts) == 0
+    error_message = "Listed names still plan"
+  }
+
+  expect_failures = [check.allowed_cname_conflicts_without_addresses]
 }
 
 run "cname_conflict_not_listed" {

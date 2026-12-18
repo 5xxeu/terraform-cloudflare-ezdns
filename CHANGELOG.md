@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- A warning for names in `allowed_cname_conflicts` where a CNAME shares its name with `A` or `AAAA` records, with the records and where they are defined: Cloudflare rejects this combination, proxied or not, so the listing only helps for other types
+
 ### Fixed
 
 - A map or a single string as `tags` of a record in `records` (`tags = { role = "web" }`) fails with the path of the record; before, it failed in the core module with a type error ("list of string required") that did not say which record

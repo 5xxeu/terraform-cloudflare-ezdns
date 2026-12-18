@@ -140,6 +140,14 @@ locals {
 
   # Listed names that no longer have a conflict, so the list does not keep growing
   unused_allowed_cname_conflicts = [for n in local.allowed_cname_conflicts : n if !lookup(local.cname_shared_names, n, false)]
+
+  # Cloudflare creates no A or AAAA record next to a CNAME, and no CNAME next to them,
+  # whether proxied or not (also at the apex): the listing lets only other types
+  # through. A warning for now, so zones that plan today keep planning
+  allowed_cname_address_conflicts = [
+    for n in local.allowed_cname_conflicts : "\"${n}\": ${join(", ", [for r in lookup(local.by_name, n, []) : "${r.type} from ${r.source}" if contains(["A", "AAAA", "CNAME"], r.type)])}"
+    if lookup(local.cname_shared_names, n, false) && anytrue([for r in lookup(local.by_name, n, []) : contains(["A", "AAAA"], r.type)])
+  ]
 }
 
 # owned_names: the part of the zone this module call manages, by whole labels. A name is
@@ -162,6 +170,13 @@ check "allowed_cname_conflicts_in_use" {
   assert {
     condition     = length(local.unused_allowed_cname_conflicts) == 0
     error_message = "allowed_cname_conflicts lists names without a CNAME conflict, which can be removed: ${join(", ", local.unused_allowed_cname_conflicts)}"
+  }
+}
+
+check "allowed_cname_conflicts_without_addresses" {
+  assert {
+    condition     = length(local.allowed_cname_address_conflicts) == 0
+    error_message = "allowed_cname_conflicts lists names where a CNAME shares its name with A or AAAA records. Cloudflare rejects this combination, also for records that are not proxied, so creating or replacing either record fails at apply. Move the A or AAAA records to another name, or replace the CNAME:\n${join("\n", local.allowed_cname_address_conflicts)}"
   }
 }
 
