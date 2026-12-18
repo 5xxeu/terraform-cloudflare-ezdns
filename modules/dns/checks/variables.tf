@@ -99,7 +99,7 @@ variable "cname_conflicts" {
 
   validation {
     condition     = length(var.cname_conflicts) == 0
-    error_message = "A CNAME record cannot share its name with other records (except at the zone apex, where only A and AAAA conflict with it), and a name has at most one CNAME. Names that already have a CNAME next to other records in the zone can be listed in allowed_cname_conflicts:\n${join("\n", var.cname_conflicts)}"
+    error_message = "A CNAME record cannot share its name with other records (except at the zone apex, where only A and AAAA conflict with it), and a name has at most one CNAME. Names that already have a CNAME next to other records in the zone can be listed in allowed_cname_conflicts (with cname_address_policy = \"error\", a listed name that has A or AAAA records next to the CNAME is a conflict too):\n${join("\n", var.cname_conflicts)}"
   }
 }
 

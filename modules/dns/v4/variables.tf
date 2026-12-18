@@ -320,10 +320,22 @@ variable "default_tags" {
 }
 
 variable "allowed_cname_conflicts" {
-  description = "Names where a CNAME already shares its name with other records in the zone, e.g. [\"community\", \"*.legacy.example.com\"]. Cloudflare accepts this for records that are not proxied, and older zones often have such names; only the listed names are exempt from the CNAME check. Compared fully qualified and case-insensitively; a second CNAME on a name still fails, and listed names without a conflict, or with A or AAAA records next to the CNAME (which Cloudflare rejects), show a warning"
+  description = "Names where a CNAME already shares its name with other records in the zone, e.g. [\"community\", \"*.legacy.example.com\"]. Cloudflare accepts this for records that are not proxied, and older zones often have such names; only the listed names are exempt from the CNAME check. Compared fully qualified and case-insensitively; a second CNAME on a name still fails, and listed names without a conflict, or with A or AAAA records next to the CNAME (which Cloudflare rejects), show a warning (an error with cname_address_policy = \"error\")"
   type        = list(string)
   default     = []
   nullable    = false
+}
+
+variable "cname_address_policy" {
+  description = "What a name in allowed_cname_conflicts with A or AAAA records next to its CNAME does (Cloudflare rejects that combination, so creating or replacing either record fails at apply): \"warn\" shows a plan warning, \"error\" stops the plan with the CNAME conflicts (e.g. in CI)"
+  type        = string
+  default     = "warn"
+  nullable    = false
+
+  validation {
+    condition     = contains(["warn", "error"], var.cname_address_policy)
+    error_message = "cname_address_policy must be \"warn\" or \"error\"."
+  }
 }
 
 variable "owned_names" {

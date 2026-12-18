@@ -23,7 +23,7 @@ MESSAGES = {
     'long_names': 'A fully qualified name can have at most 253 characters; these names and alias targets (prefix, name and zone together) are longer:\n',
     'self_cnames': 'A CNAME (or alias) cannot point to its own name:\n',
     'not_owned': 'These records are outside owned_names (included: {include}; excluded: {exclude}), the part of the zone that this module call manages:\n',
-    'cname_conflicts': 'A CNAME record cannot share its name with other records (except at the zone apex, where only A and AAAA conflict with it), and a name has at most one CNAME. Names that already have a CNAME next to other records in the zone can be listed in allowed_cname_conflicts:\n',
+    'cname_conflicts': 'A CNAME record cannot share its name with other records (except at the zone apex, where only A and AAAA conflict with it), and a name has at most one CNAME. Names that already have a CNAME next to other records in the zone can be listed in allowed_cname_conflicts (with cname_address_policy = "error", a listed name that has A or AAAA records next to the CNAME is a conflict too):\n',
     'ns_conflicts': 'NS records below the zone apex delegate the name to another zone, and Cloudflare rejects A and AAAA records on that name (error 81056): remove the NS records or the address records of these names:\n',
 }
 LONG = '.'.join(['a' * 63] * 4)
@@ -62,6 +62,13 @@ CHECKS = [
      ['records = { "blog" = { NS = [{ content = "ns1.example.net" }], A = [{ content = "192.0.2.1" }] } }'],
      MESSAGES['ns_conflicts'] + '"blog.example.com": A from records["blog"]["A"][0], NS from records["blog"]["NS"][0]'),
 ]
+# A listed name with an A record next to its CNAME, with cname_address_policy = "error":
+# a CNAME conflict like an unlisted name
+CNAME_ADDRESS_POLICY = (
+    ['allowed_cname_conflicts = ["app"]', 'cname_address_policy = "error"',
+     'records = { "app" = { CNAME = [{ content = "target.example.net" }], A = [{ content = "192.0.2.1" }] } }'],
+    MESSAGES['cname_conflicts'] + '"app.example.com": A from records["app"]["A"][0], CNAME from records["app"]["CNAME"][0]',
+)
 
 
 def run(command, directory):
