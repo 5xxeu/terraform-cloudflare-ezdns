@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- A map or a single string as `tags` of a record in `records` (`tags = { role = "web" }`) fails with the path of the record; before, it failed in the core module with a type error ("list of string required") that did not say which record
+
 ## [3.1.0] - 2026-12-18
 
 ### Fixed
