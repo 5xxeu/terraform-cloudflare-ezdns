@@ -63,6 +63,28 @@ time terraform -chdir=tests/bench/groups plan -var hosts=1000
 
 Measured on 2026-10-18 with Terraform 1.16.4 on an Apple M2 Pro: 1,000 hosts (11,100 records) take about 37 seconds, 500 hosts about 16 seconds, 250 hosts about 8 seconds. Up to 2.15.0 the time was quadratic: 17, 55 and 203 seconds.
 
+`scripts/bench-api.py` measures what the benchmarks above leave out: the API requests, and the state, of the v5 wrapper on a large zone. It starts a local imitation of the Cloudflare DNS records API (the provider's `base_url`, pacing off) with a zone of `hosts` hosts (default 1,000) with an A, a TXT and an MX record each, as `tests/bench/api` configures them, plus a stray record per host. Then it plans with `import_existing`, `report_unmanaged` and an `import` block for every configured record, applies that plan, and plans again with nothing to change (`--no-lookups-plan` adds a plan without the lookups). It needs the provider (`terraform init` downloads it) and is not run in CI:
+
+```sh
+python3 scripts/bench-api.py
+python3 scripts/bench-api.py --hosts 5000 --no-lookups-plan --json results.json
+```
+
+Measured on 2026-12-18 with Terraform 1.16.4 and provider 5.30.0 on an Apple M2 Pro, 1,000 hosts (3,000 configured records, 4,000 in the zone):
+
+| Step | Requests | Lookups (pages of 100) | Record reads | At 4 requests/s |
+| --- | ---: | ---: | ---: | ---: |
+| Plan with the imports | 6,062 | 61 | 6,001 | about 25 minutes |
+| Apply of that plan | 0 | 0 | 0 | |
+| Plan, nothing to change | 3,062 | 61 | 3,001 | about 13 minutes |
+| Plan without the lookups | 3,001 | 0 | 3,001 | about 13 minutes |
+
+- The lookups cost little: one request per page of 100 records of a type, and one per type without records (`report_unmanaged` reads all 21 types).
+- What takes the time is the refresh: every plan reads every managed record on its own, and a plan with `import` blocks reads each imported record twice. The provider paces its requests at 4 per second by default, the API limit of 1,200 requests per 5 minutes per user, so a plan of 3,000 records takes about 13 minutes against Cloudflare, with or without the lookups. `terraform plan -refresh=false` skips the reads, but then the plan does not see changes made in the zone outside Terraform.
+- The state after the imports is 7.5 MiB: 2.5 MiB for the records, 1.8 MiB for the results of the lookups (every record of the zone with `report_unmanaged`, including the values of records the configuration does not describe), the rest is the indentation of the JSON file and the check results.
+
+Without pacing, the plans take about 30 to 36 seconds on the machine above, mostly Terraform itself; the request counts grow linearly with the records.
+
 `scripts/bench.py` runs three plans per workload (`--runs N`), after a quiet init, with fixed CI sizes: plain with 500 hosts, groups with 500 hosts and 10 groups, and import with 1,000 hosts. It records the Terraform version, variables, the number of runs and the median wall time and median peak memory of the plan process (each metric separately, so one slow run on a busy runner does not fail the check), then compares time and memory with `tests/bench/baseline.json`. Either measurement more than 2x the baseline fails the check. Missing workloads or different sizes warn and skip comparison; a different Terraform version warns. There is no measurement history.
 
 ```sh
