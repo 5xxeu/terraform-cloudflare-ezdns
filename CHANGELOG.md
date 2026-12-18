@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/bench-api.py` counts the API requests and measures the state of `import_existing` and `report_unmanaged` on a large zone against a local imitation of the Cloudflare API; the results are in [Testing](docs/testing.md)
+
+- `scripts/generate-variables.py` writes the variables of the root module, the v4 wrapper and the `compile` and `idna` submodules from those of the v5 wrapper; `scripts/check-sync.sh` runs it with `--check` instead of comparing the copies
+
+- A warning for names in `allowed_cname_conflicts` where a CNAME shares its name with `A` or `AAAA` records, with the records and where they are defined: Cloudflare rejects this combination, proxied or not, so the listing only helps for other types
+
+### Fixed
+
+- A map or a single string as `tags` of a record in `records` (`tags = { role = "web" }`) fails with the path of the record; before, it failed in the core module with a type error ("list of string required") that did not say which record
+
 ## [3.1.0] - 2026-12-18
 
 ### Fixed

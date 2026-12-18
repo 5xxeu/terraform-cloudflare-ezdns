@@ -112,6 +112,10 @@ A text value was given as a number, usually in YAML without quotes (`content: 01
 
 The configuration has two different SPF records (`v=spf1 ...`) on one name, or two DMARC records (`v=DMARC1 ...`) on a `_dmarc` name. Cloudflare accepts both, but receivers do not: with two SPF records every SPF check fails (RFC 7208), with two DMARC records the domain has no DMARC policy (RFC 7489). Merge the mechanisms into one record, for example `v=spf1 include:_spf.google.com include:spf.protection.outlook.com -all`.
 
+### allowed_cname_conflicts lists names where a CNAME shares its name with A or AAAA records
+
+A name in `allowed_cname_conflicts` has a CNAME next to `A` or `AAAA` records. The listing lets the plan through, but Cloudflare [creates no `A` or `AAAA` record next to a CNAME](https://developers.cloudflare.com/dns/manage-dns-records/troubleshooting/records-with-same-name/) and no CNAME next to them, proxied or not, so creating or replacing either record fails at apply ([An A, AAAA, or CNAME record with that host already exists](#an-a-aaaa-or-cname-record-with-that-host-already-exists)). The warning lists the records and where they are defined. Move the `A` or `AAAA` records to another name, or replace the CNAME with them.
+
 ### A name with a null MX has other MX records
 
 A null MX (`content = "."`, `priority = 0`, RFC 7505) says that a name takes no mail, and such a name must have no other MX record. Cloudflare accepts both, but senders then see a contradiction and may still deliver to the other records. Keep either the null MX (the name takes no mail) or the other MX records. Names are compared fully qualified, so `@` and the zone name are the same name.

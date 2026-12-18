@@ -45,6 +45,7 @@ Run the same checks as CI before you open a pull request:
 
 ```sh
 terraform fmt -recursive
+python3 scripts/generate-variables.py  # after changing the variables of modules/dns/v5
 ./scripts/check-sync.sh        # the root module and the wrappers have the same interface
 ./scripts/generate-docs.sh     # after changing variables, outputs or requirements
 python3 scripts/generate-schema.py
@@ -68,7 +69,7 @@ The plan-only tests use a mocked provider and need no Cloudflare credentials, se
 ## Pull Requests
 
 - Keep one change per pull request, with tests for new behavior and fixed bugs.
-- Keep the copies of the interface in sync: a change of inputs or outputs goes into `modules/dns/v5`, `modules/dns/idna` and the root module.
+- Keep the copies of the interface in sync: change the variables in `modules/dns/v5/variables.tf` and run `scripts/generate-variables.py`, which writes them into the root module, the v4 wrapper and the `compile` and `idna` submodules (`zone_name` of `compile` and `idna` and `owned_names` of `idna` are written by hand there). A change of outputs goes into `modules/dns/v5`, `modules/dns/idna` and the root module.
 - Changing a record key moves records in the state of every user. Avoid it, or add `moved` blocks and a note in [Upgrading and Migration](docs/upgrading.md).
 - Add a line to the `[Unreleased]` section of [CHANGELOG.md](CHANGELOG.md) for changes users see.
 - Update the README or the guide in `docs` when the behavior or the inputs change.
@@ -78,7 +79,7 @@ The plan-only tests use a mocked provider and need no Cloudflare credentials, se
 These are not visible from a single file, and the tests catch only some of them:
 
 - **Record keys stay the same within 2.x.** A key is the address of a record in the state of every user; a change of the key format recreates records. Changes of keys wait for 3.0 and come with `moved` blocks.
-- **The wrappers and compile are one code.** `modules/dns/v4`, `modules/dns/v5` and `modules/dns/compile` share their inputs, which `scripts/check-sync.sh` compares, and both pass `records` and `record_groups` through `modules/dns/prepare` (the merge of `record_groups` and the checks of the values as given) to `modules/dns/records`, and its records through `modules/dns/checks` (the checks over all records) to the resources; the root module passes every input to the v5 wrapper.
+- **The wrappers and compile are one code.** `modules/dns/v4`, `modules/dns/v5` and `modules/dns/compile` share their inputs, which `scripts/generate-variables.py` generates from the v5 wrapper, and both pass `records` and `record_groups` through `modules/dns/prepare` (the merge of `record_groups` and the checks of the values as given) to `modules/dns/records`, and its records through `modules/dns/checks` (the checks over all records) to the resources; the root module passes every input to the v5 wrapper.
 - **Keys stay known at plan.** A value known only after apply (a TTL or a target from another resource) must not make names or keys unknown, or `for_each` fails. So there is no `try()` over record values: `try()` returns an unknown result for a value that is not wholly known. Use `can()` over the shape (names, types and attribute names) and conditionals. The `computed_values` tests of `modules/dns/prepare`, `modules/dns/v5` and `modules/dns/idna` and `scripts/test-plan-checks.py` cover it.
 - **Validations and the order of apply.** A variable validation can refer to other variables of its module, but not to a local built from its own variable, even through other locals: Terraform reports a cycle. So `modules/dns/records` builds the lists of problems over all records (`output.diagnostics`) and `modules/dns/checks` validates them, one input per check. A validation whose value is known only after apply waits for apply, and an output that passes data on beside the validated inputs does not wait for it: the `flat_records` output of `modules/dns/checks` has `depends_on` on every checked input, so the records are not applied before a failing check (`scripts/test-plan-checks.py` applies a saved plan and reads the state). On Terraform 1.9.0 a failing validation of a constant argument whose message refers to another variable shows "Failed to evaluate condition error message" instead of the message; the wrappers pass outputs of the records module, which do not hit it.
 - **The work grows linearly with the records.** Do not scan all records once per name (a lookup per name in a map grouped once instead); plans of zones with thousands of records must stay fast. Some functions scan their whole argument on every call: `contains()` inside a loop over records (look up a map built once instead), `distinct()` on a long list (`toset()`), and `alltrue(flatten(...))` over all records (nest `alltrue()` per level). `tests/bench` has plain, groups and import benchmarks and a profile of the trace log. `python3 scripts/bench.py` runs the workloads; CI checks core changes against a stored runner baseline and fails above 2x time or peak memory, see [Testing](docs/testing.md).

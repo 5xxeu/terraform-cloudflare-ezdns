@@ -1,6 +1,7 @@
 #!/usr/bin/env sh
 # Test of scripts/check-sync.sh: in a copy of the repository, one thing is damaged at a
 # time (a block of a wrapper, of the compile or idna submodule or of the root module, a
+# change of the v5 wrapper without generating the copies, the header of a copy, a
 # missing block, a line past the end of a block that is left out of the comparison, a line
 # after braces in a string or a comment), and the script must fail each time. It must
 # pass on the untouched copy and on valid changes (braces in strings and comments, the
@@ -84,6 +85,8 @@ expect_failure "variables of root" variables.tf 'variable "default_ttl"' 'variab
 expect_failure "variables of v4" modules/dns/v4/variables.tf 'variable "default_ttl"' 'variable "default_ttl2"'
 expect_failure "variables of compile" modules/dns/compile/variables.tf 'variable "default_ttl"' 'variable "default_ttl2"'
 expect_failure "variables of idna" modules/dns/idna/variables.tf 'variable "default_ttl"' 'variable "default_ttl2"'
+expect_failure "variables of v5 without generating the copies" modules/dns/v5/variables.tf 'variable "default_ttl"' 'variable "default_ttl2"'
+expect_failure "header of a generated copy" modules/dns/v4/variables.tf '^# edit that file and run the script.$' '# edit this file'
 expect_failure "outputs of root" outputs.tf 'output "record_metadata"' 'output "record_meta"'
 expect_failure "outputs of v4" modules/dns/v4/outputs.tf 'output "record_metadata"' 'output "record_meta"'
 expect_failure "outputs of idna" modules/dns/idna/outputs.tf 'output "record_names"' 'output "record_names2"'
@@ -127,6 +130,12 @@ fresh
 edit main.tf '  minimum_ttl             = var.minimum_ttl' '  minimum_ttl             = 1'
 printf 'locals {\n  minimum_ttl = var.minimum_ttl\n}\n' >>"$repo/main.tf"
 verdict fail
+
+# a block that a copy has in its own form is kept as written there
+name="hand-written block of idna"
+fresh
+edit modules/dns/idna/variables.tf '  # Checked here: an empty name would otherwise fail in to_ascii with an unclear error.' '  # Checked here: an empty name fails in to_ascii with an unclear error.'
+verdict pass
 
 # braces in a comment and in a string do not end a block: valid, and a line after them
 # is still compared

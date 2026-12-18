@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
-# Checks that the copies of the module interface are the same: the root module and the
-# idna submodule repeat the variables and outputs of the v5 wrapper, the v4 wrapper and
-# the compile module have the variables without the lookup of existing records, and the
-# wrappers and the compile module call modules/dns/prepare (merge of record_groups, checks
-# of the values), modules/dns/records and modules/dns/checks in the same way.
+# Checks that the copies of the module interface are the same: the variables of the root
+# module, the v4 wrapper and the compile and idna submodules are what
+# scripts/generate-variables.py makes of the variables of the v5 wrapper, the root module
+# and the idna submodule repeat the outputs of the v5 wrapper, and the wrappers and the
+# compile module call modules/dns/prepare (merge of record_groups, checks of the values),
+# modules/dns/records and modules/dns/checks in the same way.
 #
 # Supported text (what terraform fmt writes): top-level blocks "module", "variable" and
 # "output" with a name in double quotes, the block ends at the first line that starts with
@@ -65,16 +66,14 @@ compare() {
     same "$2 and $1 (other than: ${3:-} ${4:-})" "$(strip "$1" "${3:-} ${4:-}" "${5:-}")" "$(strip "$2" "${4:-}" "${5:-}")"
 }
 
-lookup="import_existing report_unmanaged unmanaged_ignore unmanaged_policy"
 lookup_outputs="import_ids import_duplicates presumed_previous_records matched_records unmanaged_records"
 v5=modules/dns/v5
 
-compare $v5/variables.tf variables.tf
+# The variables of the root module, the v4 wrapper and the compile and idna submodules
+# are generated from the v5 wrapper
+python3 scripts/generate-variables.py --check || fail "variables: run scripts/generate-variables.py"
 compare $v5/outputs.tf outputs.tf "" "" headers
-compare $v5/variables.tf modules/dns/v4/variables.tf "$lookup"
 compare $v5/outputs.tf modules/dns/v4/outputs.tf "$lookup_outputs" "" headers
-compare $v5/variables.tf modules/dns/compile/variables.tf "$lookup zone_id" zone_name
-compare $v5/variables.tf modules/dns/idna/variables.tf "" "zone_name owned_names"
 compare outputs.tf modules/dns/idna/outputs.tf
 
 # The wrappers pass records and record_groups through the same call of prepare, and the

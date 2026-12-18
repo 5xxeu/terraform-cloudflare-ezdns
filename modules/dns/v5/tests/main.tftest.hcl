@@ -327,6 +327,41 @@ run "set_tags_of_a_grouped_record" {
   }
 }
 
+# The core takes tags as a list of strings: a map or a single string fails with the path of
+# the record instead of the type error of the core
+run "map_tags_of_a_record" {
+  command = plan
+
+  variables {
+    records = { "app" = { A = [{ content = "192.0.2.1", tags = { role = "web" } }] } }
+  }
+
+  expect_failures = [var.records]
+}
+
+run "string_tags_of_a_record" {
+  command = plan
+
+  variables {
+    records = { "app" = { A = [{ content = "192.0.2.1", tags = "role:web" }] } }
+  }
+
+  expect_failures = [var.records]
+}
+
+run "set_tags_of_a_record" {
+  command = plan
+
+  variables {
+    records = { "app" = { A = [{ content = "192.0.2.1", tags = toset(["role:web"]) }] } }
+  }
+
+  assert {
+    condition     = join(",", cloudflare_dns_record.record["app A 192.0.2.1"].tags) == "role:web"
+    error_message = "Tags given as a set are taken"
+  }
+}
+
 # zone_name must be the zone of zone_id: the records get their fully qualified names from it
 run "zone_name_of_another_zone" {
   command = plan

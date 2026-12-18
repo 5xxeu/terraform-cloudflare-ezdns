@@ -1,13 +1,15 @@
 # Plan time of merging record_groups and of the CNAME checks (see docs/testing.md):
 # `hosts` names in records with an A record each, and `groups` groups with `hosts` names
 # each: half of the names of a group are also in records, half are new. Every tenth
-# name in records also has a CNAME and is listed in allowed_cname_conflicts
+# name in records has a CNAME and a TXT record instead of the A record (Cloudflare
+# rejects A next to a CNAME) and is listed in allowed_cname_conflicts
 
 locals {
   records = {
-    for i in range(var.hosts) : "h${i}" => merge(
-      { A = [{ content = "10.0.${floor(i / 256) % 256}.${i % 256}" }] },
-      i % 10 == 0 ? { CNAME = [{ content = "target.example.net" }] } : {},
+    for i in range(var.hosts) : "h${i}" => (
+      i % 10 == 0
+      ? { CNAME = [{ content = "target.example.net" }], TXT = [{ content = "host ${i}" }] }
+      : { A = [{ content = "10.0.${floor(i / 256) % 256}.${i % 256}" }] }
     )
   }
   record_groups = {
