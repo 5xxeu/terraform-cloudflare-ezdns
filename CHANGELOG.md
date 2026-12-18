@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-18
+
 ### Added
 
 - `cname_address_policy` input (`"warn"` by default, or `"error"`): with `"error"`, a name in `allowed_cname_conflicts` that has `A` or `AAAA` records next to its CNAME fails the plan as a CNAME conflict instead of showing a warning
@@ -721,7 +723,8 @@ All notable changes to this project are documented in this file. The format is b
 - Inline aliases pointed to a relative name instead of the full hostname
 - Zone apex (`@`) handling for aliases and nested names
 
-[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.3...v3.1.0
 [3.0.3]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...v3.0.3
 [3.0.2]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.1...v3.0.2
