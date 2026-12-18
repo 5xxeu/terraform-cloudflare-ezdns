@@ -3,7 +3,7 @@
 from pathlib import Path
 import tempfile
 
-from .helpers import CHECKS, MESSAGES, ROOT, failed_with, failed_with_prefix, init, report, run
+from .helpers import CHECKS, CNAME_ADDRESS_POLICY, MESSAGES, ROOT, failed_with, failed_with_prefix, init, report, run
 
 # The start of the message of the check of names in modules/dns/records
 NAMES = "Names, prefixes and ALIASES must be valid DNS names"
@@ -47,7 +47,9 @@ def main():
         with tempfile.TemporaryDirectory(prefix='.plan-checks-', dir=ROOT) as tmp:
             directory = Path(tmp)
             (directory / 'versions.tf').write_text('terraform {\n  required_providers {\n    cloudflare = {\n      source = "cloudflare/cloudflare"\n    }\n  }\n}\n')
-            for check, arguments, message in CHECKS:
+            cases = [(check, check, arguments, message) for check, arguments, message in CHECKS]
+            cases.append(('cname_address_policy', 'cname_conflicts with cname_address_policy "error"', *CNAME_ADDRESS_POLICY))
+            for check, name, arguments, message in cases:
                 for old in directory.glob('*.tftest.hcl'):
                     old.unlink()
                 (directory / f'{check}.tftest.hcl').write_text('''mock_provider "cloudflare" {}
@@ -69,7 +71,7 @@ run "%s" {
                 # init installs the module of the run (the provider stays in .terraform)
                 init(directory)
                 result = run(['test', '-json'], directory)
-                report(f'{label}: {check} fails the plan', failed_with(result, message), result[1])
+                report(f'{label}: {name} fails the plan', failed_with(result, message), result[1])
 
     # Names that the idna submodule cannot convert (an empty name or prefix) reach the v5
     # wrapper as written, and fail its check of names instead of an index error

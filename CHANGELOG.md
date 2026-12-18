@@ -6,6 +6,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 
+- `cname_address_policy` input (`"warn"` by default, or `"error"`): with `"error"`, a name in `allowed_cname_conflicts` that has `A` or `AAAA` records next to its CNAME fails the plan as a CNAME conflict instead of showing a warning
+
 - `scripts/bench-api.py` counts the API requests and measures the state of `import_existing` and `report_unmanaged` on a large zone against a local imitation of the Cloudflare API; the results are in [Testing](docs/testing.md)
 
 - `scripts/generate-variables.py` writes the variables of the root module, the v4 wrapper and the `compile` and `idna` submodules from those of the v5 wrapper; `scripts/check-sync.sh` runs it with `--check` instead of comparing the copies

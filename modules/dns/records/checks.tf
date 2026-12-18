@@ -64,10 +64,19 @@ locals {
   # quadratic over the names of a large zone
   cname_shared_names  = { for n in local.cname_shared : n => true }
   allowed_cname_names = { for n in local.allowed_cname_conflicts : n => true }
+  # Cloudflare creates no A or AAAA record next to a CNAME, and no CNAME next to them,
+  # whether proxied or not (also at the apex): the listing lets only other types
+  # through. A warning by default, so zones that plan today keep planning;
+  # cname_address_policy = "error" makes these names conflicts
+  allowed_cname_address_names = {
+    for n in local.allowed_cname_conflicts : n => true
+    if lookup(local.cname_shared_names, n, false) && anytrue([for r in lookup(local.by_name, n, []) : contains(["A", "AAAA"], r.type)])
+  }
   cname_conflicts = [
     for name, group in local.by_name : "\"${name}\": ${join(", ", [for r in group : "${r.type} from ${r.source}"])}"
     if length([for r in group : r if r.type == "CNAME"]) > 1
     || (lookup(local.cname_shared_names, name, false) && !lookup(local.allowed_cname_names, name, false))
+    || (var.cname_address_policy == "error" && lookup(local.allowed_cname_address_names, name, false))
   ]
   # NS records below the zone apex delegate the name to another zone, and Cloudflare
   # rejects A and AAAA records on that name (error 81056; a CNAME there is a conflict
@@ -141,12 +150,10 @@ locals {
   # Listed names that no longer have a conflict, so the list does not keep growing
   unused_allowed_cname_conflicts = [for n in local.allowed_cname_conflicts : n if !lookup(local.cname_shared_names, n, false)]
 
-  # Cloudflare creates no A or AAAA record next to a CNAME, and no CNAME next to them,
-  # whether proxied or not (also at the apex): the listing lets only other types
-  # through. A warning for now, so zones that plan today keep planning
+  # The warning of the names above, with cname_address_policy = "warn"
   allowed_cname_address_conflicts = [
     for n in local.allowed_cname_conflicts : "\"${n}\": ${join(", ", [for r in lookup(local.by_name, n, []) : "${r.type} from ${r.source}" if contains(["A", "AAAA", "CNAME"], r.type)])}"
-    if lookup(local.cname_shared_names, n, false) && anytrue([for r in lookup(local.by_name, n, []) : contains(["A", "AAAA"], r.type)])
+    if var.cname_address_policy == "warn" && lookup(local.allowed_cname_address_names, n, false)
   ]
 }
 
@@ -176,7 +183,7 @@ check "allowed_cname_conflicts_in_use" {
 check "allowed_cname_conflicts_without_addresses" {
   assert {
     condition     = length(local.allowed_cname_address_conflicts) == 0
-    error_message = "allowed_cname_conflicts lists names where a CNAME shares its name with A or AAAA records. Cloudflare rejects this combination, also for records that are not proxied, so creating or replacing either record fails at apply. Move the A or AAAA records to another name, or replace the CNAME:\n${join("\n", local.allowed_cname_address_conflicts)}"
+    error_message = "allowed_cname_conflicts lists names where a CNAME shares its name with A or AAAA records. Cloudflare rejects this combination, also for records that are not proxied, so creating or replacing either record fails at apply. Move the A or AAAA records to another name, or replace the CNAME (cname_address_policy = \"error\" makes this an error):\n${join("\n", local.allowed_cname_address_conflicts)}"
   }
 }
 

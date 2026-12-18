@@ -161,6 +161,7 @@ module "v5" {
   default_comment         = var.default_comment
   default_tags            = var.default_tags
   allowed_cname_conflicts = [for n in var.allowed_cname_conflicts : can(regex("[^[:ascii:]]", n)) ? provider::idna::to_ascii(n) : n]
+  cname_address_policy    = var.cname_address_policy
   minimum_ttl             = var.minimum_ttl
   require_keys            = var.require_keys
   # owned_names is not typed (see variables.tf): an attribute left out or null keeps its

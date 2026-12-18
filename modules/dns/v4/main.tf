@@ -25,6 +25,7 @@ module "records" {
   default_comment         = var.default_comment
   default_tags            = var.default_tags
   allowed_cname_conflicts = var.allowed_cname_conflicts
+  cname_address_policy    = var.cname_address_policy
   minimum_ttl             = local.minimum_ttl
   owned_names             = var.owned_names
   require_keys            = var.require_keys

@@ -842,6 +842,43 @@ run "allowed_cname_conflict_with_address_records" {
   expect_failures = [check.allowed_cname_conflicts_without_addresses]
 }
 
+# cname_address_policy = "error": the listed name with an A or AAAA record next to its
+# CNAME is a conflict, the one with a TXT record next to it is not, and the warning is
+# left out (the conflict stops the plan)
+run "allowed_cname_conflict_with_address_records_policy_error" {
+  command = plan
+
+  variables {
+    records = {
+      "community" = {
+        CNAME = [{ content = "forum.example.net" }]
+        AAAA  = [{ content = "2001:db8::1" }]
+      }
+      "shop" = {
+        CNAME = [{ content = "shop.example.net" }]
+        TXT   = [{ content = "v=spf1 -all" }]
+      }
+    }
+    allowed_cname_conflicts = ["community", "shop"]
+    cname_address_policy    = "error"
+  }
+
+  assert {
+    condition     = output.diagnostics.cname_conflicts == ["\"community.example.com\": AAAA from records[\"community\"][\"AAAA\"][0], CNAME from records[\"community\"][\"CNAME\"][0]"]
+    error_message = "With cname_address_policy = \"error\", only the listed name with an AAAA record is a conflict"
+  }
+}
+
+run "cname_address_policy_unknown_value" {
+  command = plan
+
+  variables {
+    cname_address_policy = "strict"
+  }
+
+  expect_failures = [var.cname_address_policy]
+}
+
 run "cname_conflict_not_listed" {
   command = plan
 

@@ -83,6 +83,18 @@ variable "allowed_cname_conflicts" {
   }
 }
 
+variable "cname_address_policy" {
+  description = "What a name in allowed_cname_conflicts with A or AAAA records next to its CNAME does: \"warn\" shows a plan warning, \"error\" makes it a CNAME conflict"
+  type        = string
+  default     = "warn"
+  nullable    = false
+
+  validation {
+    condition     = contains(["warn", "error"], var.cname_address_policy)
+    error_message = "cname_address_policy must be \"warn\" or \"error\"."
+  }
+}
+
 variable "records" {
   description = "DNS records grouped by base name (subdomain or @ for apex), then by record type"
   type = map(
