@@ -93,7 +93,7 @@ records:
 ```hcl
 module "dns" {
   source  = "5xxeu/ezdns/cloudflare"
-  version = "3.0.3"
+  version = "3.1.0"
 
   zone_id      = var.zone_id
   zone_name    = "example.com"
