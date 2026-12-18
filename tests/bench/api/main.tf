@@ -13,8 +13,12 @@ provider "cloudflare" {
 }
 
 locals {
+  # range() returns at most 1,024 elements: the indices are built from blocks of 1,000
+  indices = flatten([
+    for block in range(ceil(var.hosts / 1000)) : [for i in range(min(1000, var.hosts - block * 1000)) : block * 1000 + i]
+  ])
   records = {
-    for i in range(var.hosts) : "h${i}" => {
+    for i in local.indices : "h${i}" => {
       A   = [{ content = "10.${floor(i / 65536) % 256}.${floor(i / 256) % 256}.${i % 256}" }]
       TXT = [{ content = "v=spf1 -all h${i}" }]
       MX  = [{ content = "mx${i}.example.net", priority = 10 }]
