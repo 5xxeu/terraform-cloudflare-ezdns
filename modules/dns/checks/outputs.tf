@@ -16,5 +16,6 @@ output "flat_records" {
     var.self_cnames,
     var.not_owned,
     var.cname_conflicts,
+    var.ns_conflicts,
   ]
 }

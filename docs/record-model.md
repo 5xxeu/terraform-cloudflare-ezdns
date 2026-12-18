@@ -157,7 +157,7 @@ $ terraform plan -out=tfplan && terraform show -json tfplan > tfplan.json
 $ python3 tools/moved-blocks.py tfplan.json --zone example.com > moved.tf
 ```
 
-Check the blocks, apply, and remove them once every state that uses the module is applied.
+Use a complete, successful plan. The script returns exit status 2 and writes no blocks for incomplete or errored plans or unsupported format versions. Check the blocks, generate a fresh plan with the blocks in place, and review it before applying. Remove the blocks once every state that uses the module is migrated.
 
 ## Changing Values Without a Gap
 

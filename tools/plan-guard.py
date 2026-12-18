@@ -27,7 +27,10 @@ import sys
 
 RECORD_TYPES = ("cloudflare_dns_record", "cloudflare_record")
 # The actions of a change in a plan (terraform show -json)
-ACTIONS = {"no-op", "create", "read", "update", "delete", "forget"}
+ACTIONS = {
+    ("no-op",), ("create",), ("read",), ("update",), ("delete",), ("forget",),
+    ("delete", "create"), ("create", "delete"), ("forget", "create"), ("create", "forget"),
+}
 
 
 def parse_args(argv):
@@ -50,6 +53,8 @@ def parse_args(argv):
     parser.add_argument("--allow", action="append", default=[], metavar="ADDRESS",
                         help="resource address whose changes are not checked, * matches any characters "
                              "(e.g. 'module.dns.*[\"www A *\"]'); repeat for more")
+    parser.add_argument("--allow-exact", action="append", default=[], metavar="ADDRESS",
+                        help="exempt a literal address, including any DNS wildcard * in its key; repeat for more")
     parser.add_argument("--require", action="append", default=[], metavar="NAME:TYPE[:MIN]",
                         help="record set that must have at least MIN records (default 1) after the apply, "
                              "e.g. @:MX or www:CNAME; NAME as in the records input; needs --zone; repeat for more")
@@ -217,6 +222,17 @@ def published(before, after, after_unknown, zone):
         and before.get("content") == after.get("content")
 
 
+def import_id(change):
+    """The Cloudflare DNS record ID from an import by ID or by identity."""
+    importing = change.get("importing") or {}
+    if importing.get("id"):
+        return str(importing["id"]).split("/")[-1]
+    if importing:
+        return ((importing.get("identity") or {}).get("id") or (change.get("after") or {}).get("id")
+                or (change.get("before") or {}).get("id"))
+    return None
+
+
 def managed_ids(plan):
     """IDs of the DNS records that the state holds after the apply: the records of the
     prior state (also the ones the plan deletes, which are gone after it) and the ones
@@ -236,18 +252,11 @@ def managed_ids(plan):
         if rc.get("mode") != "managed" or rc.get("type") not in RECORD_TYPES:
             continue
         change = rc.get("change", {})
-        if change.get("actions", [])[:1] == ["forget"]:
+        if "forget" in change.get("actions", []):
             forgotten.add((change.get("before") or {}).get("id"))
-        importing = change.get("importing") or {}
-        if importing.get("id"):
-            # cloudflare_dns_record and cloudflare_record import <zone_id>/<record_id>
-            imported.add(str(importing["id"]).split("/")[-1])
-        elif importing:
-            # An import block with identity (Terraform 1.12 and later) has no import ID:
-            # the record ID is in the imported values, or in the identity
-            record_id = (change.get("after") or {}).get("id") or (importing.get("identity") or {}).get("id")
-            if record_id:
-                imported.add(str(record_id))
+        record_id = import_id(change)
+        if record_id:
+            imported.add(record_id)
     return (ids - forgotten) | imported
 
 
@@ -312,9 +321,21 @@ def check(plan, args):
     # fully qualified one, the apex every name), which may flag more but misses nothing
     record_changes = [rc for rc in plan.get("resource_changes", [])
                       if rc.get("mode") == "managed" and rc.get("type") in RECORD_TYPES]
+    # A removed object imported at a new address is described twice. Only the importing
+    # change has its final name, type and proxy status. Keep the old module in scope as
+    # for previous_address, regardless of the order of the changes.
+    imported_ids = set()
+    forgotten_here = set()
     plan_zones = set()
     for rc in record_changes:
         change = rc.get("change", {})
+        incoming = import_id(change)
+        if incoming:
+            imported_ids.add(incoming)
+        old_id = (change.get("before") or {}).get("id")
+        if old_id and "forget" in change.get("actions", []) and (in_module(rc.get("address", ""), args.module)
+                                                               or in_module(rc.get("previous_address") or "", args.module)):
+            forgotten_here.add(old_id)
         for side in (change.get("before") or {}, change.get("after") or {}):
             plan_zones.add(side.get("zone_id"))
         if (change.get("after_unknown") or {}).get("zone_id"):
@@ -326,10 +347,10 @@ def check(plan, args):
             return args.zone if record.get("zone_id") == args.zone_id else None
         return args.zone if len(plan_zones) <= 1 else None
 
-    for rc in plan.get("resource_changes", []):
-        if rc.get("mode") != "managed" or rc.get("type") not in RECORD_TYPES:
-            continue
+    exact = set(args.allow_exact)
+    for rc in record_changes:
         address = rc.get("address", "")
+        exempt = address in exact or allowed(address, args.allow)
         change = rc.get("change", {})
         actions = change.get("actions", [])
         before = change.get("before") or {}
@@ -338,18 +359,22 @@ def check(plan, args):
         # A forgotten record (a removed block with destroy = false) stays in Cloudflare as it
         # is and only leaves the state, so for the checks it does not change
         if actions == ["forget"]:
+            if before.get("id") in imported_ids:
+                continue
             actions, after, after_unknown = ["no-op"], before, {}
         # destroy = false on a replaced record (["forget", "create"]): the old record stays
         # in Cloudflare as it is (kept), and the new one is a record created next to it
         kept = None
-        if actions == ["forget", "create"]:
-            kept, before, actions = before, {}, ["create"]
+        if actions in (["forget", "create"], ["create", "forget"]):
+            kept = None if before.get("id") in imported_ids else before
+            before, actions = {}, ["create"]
 
         # Records outside --module are checked only as neighbours on the names of the
         # records of the module (and the other way round): the proxy hides a whole name,
         # whichever module call manages its records
         # A record moved out of the module (a moved block) still belongs to it
-        own = in_module(address, args.module) or in_module(rc.get("previous_address") or "", args.module)
+        own = (in_module(address, args.module) or in_module(rc.get("previous_address") or "", args.module)
+               or import_id(change) in forgotten_here)
         # A replacement that deletes first (["delete", "create"]; create_before_destroy gives
         # ["create", "delete"]) leaves the name unhidden until the new record exists
         if before.get("proxied") is True and (actions in (["delete"], ["delete", "create"]) or (after and (
@@ -377,7 +402,7 @@ def check(plan, args):
             remaining_proxied.append(kept)
         # An unproxied kept record stays as it is: a neighbour like a record without changes
         if kept and kept.get("proxied") is not True and str(kept.get("type", "")).upper() in ("A", "AAAA", "CNAME") \
-                and not allowed(address, args.allow):
+                and not exempt:
             created.append((address, kept, {}, False, own))
         # An unproxied record that changes (deleted, moved, replaced, a new value, or the
         # proxy turned on) keeps its old value until Terraform gets to it, which may be
@@ -386,14 +411,14 @@ def check(plan, args):
                 and actions not in (["no-op"], ["read"]) \
                 and not (after and after.get("proxied") is False and not after_unknown.get("proxied")
                          and published(before, after, after_unknown, zone_of(after))) \
-                and not allowed(address, args.allow):
+                and not exempt:
             created.append((address, before, {}, False, own))
-        if actions not in (["no-op"], ["read"], ["delete"]) and after and not allowed(address, args.allow):
+        if actions not in (["no-op"], ["read"], ["delete"]) and after and not exempt:
             new_hints = hints(after, after_unknown) - hints(kept or before)
             if new_hints or hints_unknown(after, after_unknown):
                 hinted.append((address, new_hints, hints_unknown(after, after_unknown), own))
         if not own:
-            if actions != ["delete"] and after and not allowed(address, args.allow):
+            if actions != ["delete"] and after and not exempt:
                 created.append((address, after, after_unknown, not published(before, after, after_unknown, zone_of(after)), False))
             continue
 
@@ -411,7 +436,7 @@ def check(plan, args):
         # deleted_proxied and remaining_proxied are collected above, before the exceptions:
         # allowing a delete (or turning off the proxy of one record) does not allow the
         # other records of the name to be published
-        if allowed(address, args.allow):
+        if exempt:
             continue
         if actions != ["delete"] and after:
             created.append((address, after, after_unknown, not published(before, after, after_unknown, zone_of(after)), True))
@@ -569,7 +594,8 @@ def main(argv=None):
             continue
         change = rc.get("change")
         actions = change.get("actions") if isinstance(change, dict) else None
-        if not isinstance(actions, list) or not actions or not all(isinstance(a, str) and a in ACTIONS for a in actions) \
+        if rc.get("mode") not in ("managed", "data") or not isinstance(rc.get("address"), str) or not rc["address"] \
+                or not isinstance(actions, list) or not all(isinstance(a, str) for a in actions) or tuple(actions) not in ACTIONS \
                 or not all(isinstance(change.get(side), (dict, type(None))) for side in ("before", "after", "after_unknown")):
             print(f"plan-guard: {args.plan}: the change of {rc.get('address')!r} does not have the shape of a plan", file=sys.stderr)
             return 2

@@ -45,6 +45,7 @@ module "checks" {
   self_cnames         = module.records.diagnostics.self_cnames
   not_owned           = module.records.diagnostics.not_owned
   cname_conflicts     = module.records.diagnostics.cname_conflicts
+  ns_conflicts        = module.records.diagnostics.ns_conflicts
   owned_include       = module.records.diagnostics.owned_include
   owned_exclude       = module.records.diagnostics.owned_exclude
   minimum_ttl         = module.records.diagnostics.minimum_ttl

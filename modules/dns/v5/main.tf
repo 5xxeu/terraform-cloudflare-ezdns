@@ -50,6 +50,7 @@ module "checks" {
   self_cnames         = module.records.diagnostics.self_cnames
   not_owned           = module.records.diagnostics.not_owned
   cname_conflicts     = module.records.diagnostics.cname_conflicts
+  ns_conflicts        = module.records.diagnostics.ns_conflicts
   owned_include       = module.records.diagnostics.owned_include
   owned_exclude       = module.records.diagnostics.owned_exclude
   minimum_ttl         = module.records.diagnostics.minimum_ttl
@@ -169,6 +170,20 @@ resource "cloudflare_dns_record" "record" {
     precondition {
       condition     = each.value.private_routing != true || each.value.proxied == true
       error_message = "${each.value.type} ${each.value.fqdn}: private_routing needs a proxied record (set proxied = true, or remove private_routing)."
+    }
+
+    # The checks of the core see the records as configured. With ignore_changes, proxied,
+    # TTL, content and priority can come from the zone separately: a proxied record with
+    # TTL 30 whose proxy is off in the zone, or a null MX with the priority of the
+    # configuration. Cloudflare would reject both at apply
+    precondition {
+      condition     = each.value.proxied == true || (each.value.ttl == null ? 1 : each.value.ttl) == 1 || (each.value.ttl == null ? 1 : each.value.ttl) >= local.minimum_ttl
+      error_message = "${each.value.type} ${each.value.fqdn}: TTL ${jsonencode(each.value.ttl)} of a DNS-only record is below the zone minimum of ${local.minimum_ttl}; with ignore_changes, proxied or ttl comes from the record in the zone. Set a TTL of 1 (automatic) or at least ${local.minimum_ttl}."
+    }
+
+    precondition {
+      condition     = each.value.type != "MX" || each.value.content != "." || each.value.priority == 0
+      error_message = "${each.value.type} ${each.value.fqdn}: a null MX (content \".\") needs priority 0, and has ${jsonencode(each.value.priority)}; with ignore_changes = [\"content\"], the content comes from the record in the zone and the priority from the configuration."
     }
   }
 }

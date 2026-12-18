@@ -621,6 +621,19 @@ run "owned_names" {
   expect_failures = [var.owned_names]
 }
 
+# owned_names and unmanaged_ignore are not typed in the wrapper: Terraform would drop a
+# misspelled attribute when it converts the value, and the defaults would cover the
+# whole zone (owned_names) or every record of a type (unmanaged_ignore)
+run "owned_names_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    owned_names = { includes = ["apps"] }
+  }
+
+  expect_failures = [var.owned_names]
+}
+
 run "ignore_changes_needs_provider_v5" {
   command = plan
 

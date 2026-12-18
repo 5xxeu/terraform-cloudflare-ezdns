@@ -28,6 +28,8 @@ records:
   _sip._tcp:
     SRV: [{ data: { priority: "10", weight: "5", port: "5060", target: sip.example.com } }]
 """,
+    "number with an exponent as a string in data": 'records: { _sip._tcp: { SRV: [{ data: { priority: "1e1", weight: 5, port: "5.06e3", target: sip.example.com } }] } }',
+    "numbers with a sign or a trailing dot as strings in data": 'records: { _sip._tcp: { SRV: [{ data: { priority: "+10", weight: ".5e1", port: "5060.", target: sip.example.com } }] } }',
     "empty records": "records: {}",
     "HTTPS service parameters as fields": 'records: { "@": { HTTPS: [{ data: { priority: 1, target: ".", alpn: "h3,h2", port: 443, ipv4hint: "192.0.2.1" } }] } }',
     "ignore_changes": 'records: { _acme-challenge: { TXT: [{ content: init, key: acme, ignore_changes: [content, ttl] }] } }',
@@ -86,6 +88,8 @@ INVALID = {
     "unquoted boolean in tags": 'records: { app: { A: [{ content: 192.0.2.10, tags: [off] }] } }',
     "fractional TTL": 'records: { app: { A: [{ content: 192.0.2.10, ttl: 60.5 }] } }',
     "fractional priority": 'records: { "@": { MX: [{ content: mail.example.com, priority: 10.5 }] } }',
+    "SRV port as text": 'records: { _sip._tcp: { SRV: [{ data: { priority: 10, weight: 5, port: sip, target: sip.example.com } }] } }',
+    "DS key tag as text": 'records: { sub: { DS: [{ data: { key_tag: abc, algorithm: 13, digest_type: 2, digest: 1F987CC6583E92DF0890718C42 } }] } }',
     "priority over 16 bits": 'records: { "@": { MX: [{ content: mail.example.com, priority: 65536 }] } }',
     "negative URI priority": 'records: { _ftp._tcp: { URI: [{ priority: -1, data: { weight: 1, target: "ftp://x/" } }] } }',
 }

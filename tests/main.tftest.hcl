@@ -293,3 +293,26 @@ run "import_existing_null" {
     error_message = "import_existing = null must be taken as false"
   }
 }
+
+# owned_names and unmanaged_ignore are not typed in the wrapper: Terraform would drop a
+# misspelled attribute when it converts the value, and the defaults would cover the
+# whole zone (owned_names) or every record of a type (unmanaged_ignore)
+run "owned_names_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    owned_names = { includes = ["apps"] }
+  }
+
+  expect_failures = [var.owned_names]
+}
+
+run "unmanaged_ignore_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    unmanaged_ignore = [{ name_regexp = "^_acme-challenge[.]", types = ["TXT"] }]
+  }
+
+  expect_failures = [var.unmanaged_ignore]
+}

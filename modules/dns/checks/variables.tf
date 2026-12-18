@@ -103,6 +103,17 @@ variable "cname_conflicts" {
   }
 }
 
+variable "ns_conflicts" {
+  description = "Names below the zone apex where NS records delegate the name and A or AAAA records share it"
+  type        = list(string)
+  nullable    = false
+
+  validation {
+    condition     = length(var.ns_conflicts) == 0
+    error_message = "NS records below the zone apex delegate the name to another zone, and Cloudflare rejects A and AAAA records on that name (error 81056): remove the NS records or the address records of these names:\n${join("\n", var.ns_conflicts)}"
+  }
+}
+
 # The context of the messages
 
 variable "owned_include" {

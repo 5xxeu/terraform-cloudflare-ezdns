@@ -175,7 +175,7 @@ variable "record_groups" {
             && (try(g.defaults.ttl, null) == null || can(tonumber(g.defaults.ttl)) && !startswith(jsonencode(try(g.defaults.ttl, 0)), "\""))
             && (try(g.defaults.proxied, null) == null || contains(["true", "false"], jsonencode(try(g.defaults.proxied, false))))
             && (try(g.defaults.comment, null) == null || startswith(jsonencode(try(g.defaults.comment, "")), "\""))
-            && (try(g.defaults.tags, null) == null || alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]))
+            && (try(g.defaults.tags, null) == null || !can(keys(g.defaults.tags)) && alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]))
           ),
         ],
         [
@@ -189,8 +189,9 @@ variable "record_groups" {
                   can(keys(record))
                   && length(setsubtract(keys(record), ["content", "name", "ttl", "proxied", "priority", "tag", "flags", "data", "key", "comment", "tags", "settings", "private_routing", "ignore_changes"])) == 0
                   && (try(record.settings, null) == null || length(setsubtract(try(keys(record.settings), ["?"]), ["flatten_cname", "ipv4_only", "ipv6_only"])) == 0)
-                  # prepare adds the group tags to a list (a string would be dropped)
-                  && (try(record.tags, null) == null || can([for tag in record.tags : tag]))
+                  # prepare adds the group tags to a list (a string would be dropped, and a map would
+                  # give its values)
+                  && (try(record.tags, null) == null || !can(keys(record.tags)) && can([for tag in record.tags : tag]))
                 )
               ])
             ],
@@ -208,7 +209,7 @@ variable "record_groups" {
           try(g.defaults.ttl, null) == null || can(tonumber(g.defaults.ttl)) && !startswith(jsonencode(try(g.defaults.ttl, 0)), "\"") ? [] : ["record_groups[\"${group}\"].defaults.ttl must be a number"],
           try(g.defaults.proxied, null) == null || contains(["true", "false"], jsonencode(try(g.defaults.proxied, false))) ? [] : ["record_groups[\"${group}\"].defaults.proxied must be true or false"],
           try(g.defaults.comment, null) == null || startswith(jsonencode(try(g.defaults.comment, "")), "\"") ? [] : ["record_groups[\"${group}\"].defaults.comment must be a string"],
-          try(g.defaults.tags, null) == null || alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]) ? [] : ["record_groups[\"${group}\"].defaults.tags must be a list of strings"],
+          try(g.defaults.tags, null) == null || !can(keys(g.defaults.tags)) && alltrue([for tag in try([for tag in g.defaults.tags : tag], [0]) : startswith(jsonencode(tag), "\"")]) ? [] : ["record_groups[\"${group}\"].defaults.tags must be a list of strings"],
           # g.records is read without try(): its result is unknown while any value is
           flatten([
             for records in [for attribute in try(keys(g), []) : g[attribute] if attribute == "records" && can(keys(g[attribute]))] : [
@@ -224,7 +225,7 @@ variable "record_groups" {
                       can(keys(record)) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}] must be an object"],
                       [for attribute in setsubtract(try(keys(record), []), ["content", "name", "ttl", "proxied", "priority", "tag", "flags", "data", "key", "comment", "tags", "settings", "private_routing", "ignore_changes"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}]: unknown attribute \"${attribute}\""],
                       [for attribute in setsubtract(try(keys(record.settings), []), ["flatten_cname", "ipv4_only", "ipv6_only"]) : "record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].settings: unknown attribute \"${attribute}\""],
-                      try(record.tags, null) == null || can([for tag in record.tags : tag]) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].tags must be a list of strings"],
+                      try(record.tags, null) == null || !can(keys(record.tags)) && can([for tag in record.tags : tag]) ? [] : ["record_groups[\"${group}\"].records[\"${name}\"][\"${type}\"][${index}].tags must be a list of strings"],
                     )
                   ]
                 ]),
@@ -321,15 +322,20 @@ variable "allowed_cname_conflicts" {
 
 variable "owned_names" {
   description = "The part of the zone that this module call manages: names in include and below them, except names in exclude and below them (e.g. include = [\"apps\"], exclude = [\"k8s.apps\"]). Configured records outside it fail at plan, and only existing records inside it are reported as unmanaged. Names like in records, compared fully qualified and case-insensitively, by whole labels (\"apps\" covers \"x.apps\", not \"myapps\"). null: the whole zone"
-  type = object({
-    include = optional(list(string), ["@"])
-    exclude = optional(list(string), [])
-  })
+  # Not a typed object: Terraform drops unknown attributes when it converts a value to an
+  # object type, so a misspelled include (includes) would leave the default, the whole
+  # zone. The attributes are checked here, and the records module types the value
+  type    = any
   default = null
 
   validation {
-    condition     = var.owned_names == null || length(try(var.owned_names.include, [])) > 0 && length([for n in concat(try(var.owned_names.include, []), try(var.owned_names.exclude, [])) : n if !(n == "@" || can(regex("^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*\\.?$", n)))]) == 0
-    error_message = "owned_names must include at least one name, and list names like in records, without wildcards (\"@\", \"apps\", \"apps.example.com\"):\n${join("\n", [for n in concat(try(var.owned_names.include, []), try(var.owned_names.exclude, [])) : jsonencode(n) if !(n == "@" || can(regex("^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*\\.?$", n)))])}"
+    condition     = var.owned_names == null || try(length(setsubtract(keys(var.owned_names), ["include", "exclude"])) == 0 && alltrue([for k, v in var.owned_names : v == null ? true : !can(keys(v)) && alltrue([for n in v : can(regex("", n))])]), false)
+    error_message = "owned_names takes include and exclude, lists of names: ${try(join(", ", [for a in setsubtract(keys(var.owned_names), ["include", "exclude"]) : "unknown attribute ${jsonencode(a)}"]), "")} in ${try(jsonencode(var.owned_names), "a value that is not an object")}"
+  }
+
+  validation {
+    condition     = var.owned_names == null || try(length(try(var.owned_names.include == null ? ["@"] : var.owned_names.include, ["@"])) > 0 && length([for n in concat(try(tolist(var.owned_names.include), []), try(tolist(var.owned_names.exclude), [])) : n if !(n == "@" || can(regex("^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*\\.?$", n)))]) == 0, true)
+    error_message = "owned_names must include at least one name, and list names like in records, without wildcards (\"@\", \"apps\", \"apps.example.com\"):\n${join("\n", try([for n in concat(try(tolist(var.owned_names.include), []), try(tolist(var.owned_names.exclude), [])) : jsonencode(n) if !(n == "@" || can(regex("^[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?(\\.[A-Za-z0-9_]([A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?)*\\.?$", n)))], []))}"
   }
 }
 

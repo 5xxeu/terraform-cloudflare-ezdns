@@ -34,6 +34,7 @@ No resources.
 | <a name="input_misplaced_wildcards"></a> [misplaced\_wildcards](#input\_misplaced\_wildcards) | Names and alias targets with a wildcard other than the whole leftmost label | `list(string)` | n/a | yes |
 | <a name="input_missing_keys"></a> [missing\_keys](#input\_missing\_keys) | Records of the types in require\_keys without a key | `list(string)` | n/a | yes |
 | <a name="input_not_owned"></a> [not\_owned](#input\_not\_owned) | Records outside owned\_names | `list(string)` | n/a | yes |
+| <a name="input_ns_conflicts"></a> [ns\_conflicts](#input\_ns\_conflicts) | Names below the zone apex where NS records delegate the name and A or AAAA records share it | `list(string)` | n/a | yes |
 | <a name="input_owned_exclude"></a> [owned\_exclude](#input\_owned\_exclude) | Fully qualified names that owned\_names excludes, for the message of not\_owned | `list(string)` | n/a | yes |
 | <a name="input_owned_include"></a> [owned\_include](#input\_owned\_include) | Fully qualified names that owned\_names includes (the zone name without owned\_names), for the message of not\_owned | `list(string)` | n/a | yes |
 | <a name="input_same_values"></a> [same\_values](#input\_same\_values) | Records with the same name, type and value under different keys | `list(string)` | n/a | yes |

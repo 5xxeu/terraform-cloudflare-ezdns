@@ -4,7 +4,7 @@ output "flat_records" {
 }
 
 output "diagnostics" {
-  description = "Invariants over all records, for modules/dns/checks: a list of problems per check (duplicates, same_values, low_ttls, missing_keys, misplaced_wildcards, long_names, self_cnames, not_owned, cname_conflicts), empty when the records pass it, and the context of the messages (owned_include, owned_exclude, minimum_ttl)"
+  description = "Invariants over all records, for modules/dns/checks: a list of problems per check (duplicates, same_values, low_ttls, missing_keys, misplaced_wildcards, long_names, self_cnames, not_owned, cname_conflicts, ns_conflicts), empty when the records pass it, and the context of the messages (owned_include, owned_exclude, minimum_ttl)"
   value = {
     duplicates          = local.duplicates
     same_values         = local.same_values
@@ -15,6 +15,7 @@ output "diagnostics" {
     self_cnames         = local.self_cnames
     not_owned           = local.not_owned
     cname_conflicts     = local.cname_conflicts
+    ns_conflicts        = local.ns_conflicts
     owned_include       = local.owned_include
     owned_exclude       = local.owned_exclude
     minimum_ttl         = var.minimum_ttl

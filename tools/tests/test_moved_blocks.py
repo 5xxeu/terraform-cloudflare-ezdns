@@ -45,6 +45,18 @@ A = {"zone_id": "z", "name": "www", "type": "A", "content": "192.0.2.1", "proxie
 
 
 class MovedBlocksTest(unittest.TestCase):
+    def test_no_blocks_from_failed_partial_or_unsupported_plans(self):
+        p = plan(record("a", ["delete"], A, None), record("b", ["create"], None, A))
+        for flag in ({"errored": True}, {"complete": False}, {"format_version": "2.0"}):
+            with self.subTest(flag=flag):
+                self.assertEqual(run({**p, **flag}), (2, ""))
+
+    def test_malformed_dns_action_or_mode_is_an_input_error(self):
+        r = record("a", ["delete"], A, None)
+        for bad in ({k: v for k, v in r.items() if k != "mode"},
+                    {**r, "change": {**r["change"], "actions": ["delete", "update"]}}):
+            self.assertEqual(run(plan(bad)), (2, ""))
+
     def test_new_key_of_the_same_record_is_moved(self):
         # A key added: the same record under another address, also with a name in
         # another form and another TTL

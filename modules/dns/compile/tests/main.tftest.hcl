@@ -155,3 +155,14 @@ run "private_routing_with_proxied" {
     error_message = "private_routing on a proxied record, or with proxied from the zone, must pass"
   }
 }
+
+# owned_names is not typed: a misspelled attribute must not leave the whole zone
+run "owned_names_with_a_misspelled_attribute" {
+  command = plan
+
+  variables {
+    owned_names = { includes = ["apps"] }
+  }
+
+  expect_failures = [var.owned_names]
+}

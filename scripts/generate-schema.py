@@ -98,8 +98,13 @@ def nullable(prop):
     return {**({"description": prop["description"]} if "description" in prop else {}), "anyOf": [rest, {"type": "null"}]}
 
 
+# A number written as a string, in the forms tonumber reads ("5060", "+5060", "5060.",
+# ".5", "5.06e3"; not with spaces, hex digits or underscores)
+NUMERIC_STRING = {"type": "string", "pattern": r"^[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?$"}
+
+
 def number_or_string():
-    return {"type": ["number", "string"]}
+    return {"anyOf": [{"type": "number"}, NUMERIC_STRING]}
 
 
 def schema():
@@ -113,7 +118,7 @@ def schema():
             return number_or_string()
         low, high, whole = ranges[record_type][field]
         bounds = {"minimum": number(low), "maximum": number(high), **({"multipleOf": 1} if whole else {})}
-        return {"anyOf": [{"type": "number", **bounds}, {"type": "string"}]}
+        return {"anyOf": [{"type": "number", **bounds}, NUMERIC_STRING]}
 
     common = {
         "ttl": {
