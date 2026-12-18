@@ -144,7 +144,7 @@ run "zone" {
 # tests/compile/main.tf
 module "compiled" {
   source  = "5xxeu/ezdns/cloudflare//modules/dns/compile"
-  version = "3.1.0"
+  version = "3.2.0"
 
   zone_name = "example.com"
   records   = yamldecode(file("${path.module}/../../records.ezdns.yaml")).records
