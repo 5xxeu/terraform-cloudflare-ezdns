@@ -319,7 +319,7 @@
     },
     {
       "id": "00000023",
-      "name": "dnskey.example.com",
+      "name": "example.com",
       "type": "DNSKEY",
       "proxied": false,
       "data": {
@@ -331,7 +331,7 @@
     },
     {
       "id": "00000024",
-      "name": "dnskey.example.com",
+      "name": "example.com",
       "type": "DNSKEY",
       "proxied": false,
       "data": {
