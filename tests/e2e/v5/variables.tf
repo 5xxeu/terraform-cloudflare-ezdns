@@ -36,3 +36,9 @@ variable "report_unmanaged" {
   type        = bool
   default     = false
 }
+
+variable "with_ds" {
+  description = "Whether the delegated name of the fixture has its DS record (the first apply goes without it)"
+  type        = bool
+  default     = true
+}

@@ -40,7 +40,7 @@ The `records` input (and the records of `record_groups`) is validated before any
   ```
 
   The listed names must be valid names, written like the names in `records`.
-- `NS` records below the zone apex delegate their name to another zone, and Cloudflare rejects `A` and `AAAA` records on that name ([error 81056](https://developers.cloudflare.com/dns/manage-dns-records/troubleshooting/existing-ns-record/)); such a name fails the plan. A `CNAME` there is a `CNAME` conflict (above). `DS` next to `NS` and names below the delegated name are not checked
+- `NS` records below the zone apex delegate their name to another zone, and Cloudflare rejects `A` and `AAAA` records on that name ([error 81056](https://developers.cloudflare.com/dns/manage-dns-records/troubleshooting/existing-ns-record/)); such a name fails the plan. A `CNAME` there is a `CNAME` conflict (above). `DS` next to `NS` and names below the delegated name are not checked. Cloudflare accepts a `DS` record only once the `NS` record of its name exists (error 9210), and the records of one apply are created in parallel: when both are new, the first apply can fail on the `DS`, and a second apply creates it
 - Cloudflare accepts `DNSKEY` records only at the zone apex (error 9222); a `DNSKEY` record below it fails the plan
 - With [`ignore_changes`](record-model.md#values-changed-outside-terraform), attributes come from the record in the zone, so a combination that the checks above did not see can reach the provider; the v5 wrapper checks the values it sends before apply: the TTL of a record that is not proxied (`1` or at least `minimum_ttl`, also when `proxied` comes from the zone), and `priority` 0 of a null `MX` whose content comes from the zone
 

@@ -10,7 +10,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Changed
 
-- The end-to-end test creates, imports and checks for drift records of all 21 types against a real zone: `NS` with `DS` on a delegated name, `PTR`, `OPENPGPKEY`, `CERT`, `DNSKEY` and `SMIMEA` were tested with a mocked provider only
+- The end-to-end test creates, imports and checks for drift records of 20 of the 21 types against a real zone: `NS` with `DS` on a delegated name, `PTR`, `OPENPGPKEY`, `CERT` and `SMIMEA` were tested with a mocked provider only. `DNSKEY` stays on the mocked provider, as Cloudflare accepts it only at the zone apex
 
 ## [3.3.0] - 2026-12-30
 

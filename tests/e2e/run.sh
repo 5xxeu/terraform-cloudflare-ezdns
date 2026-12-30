@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test against a real Cloudflare zone: creates records of all 21 types
+# End-to-end test against a real Cloudflare zone: creates records of 20 of the 21 types
 # under a label of this run, checks updates, import and names in
 # Unicode, an upgrade from the previous release, the migration of the keys of 2.x, the
 # path of a configuration on provider v4, and deletes everything at the end.
@@ -177,10 +177,15 @@ fi
 curl -fsS -X DELETE -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "${api}/${hand_id}" >/dev/null || fail "could not delete the record added by hand"
 pass "plan-guard --unmanaged lists a record added by hand next to new records, which the report takes as an old value"
 
-# Scenario 1: create the records of the fixture, then check there is no drift
-tf v5 apply -auto-approve -no-color >"${E2E_DIR}/apply.log" || fail "apply: $(tail -40 "${E2E_DIR}/apply.log")"
+# Scenario 1: create the records of the fixture, then check there is no drift. The
+# records of one apply are created in parallel, and Cloudflare accepts a DS record only
+# once the NS record of its name exists (error 9210): the DS comes in a second apply
+tf v5 apply -auto-approve -no-color -var with_ds=false >"${E2E_DIR}/apply.log" || fail "apply: $(tail -40 "${E2E_DIR}/apply.log")"
+summary=$(plan_summary v5)
+[ "$summary" = "create=1 delete=0 update=0 import=0 move=0" ] || fail "DS after its NS: ${summary}"
+tf v5 apply -auto-approve -no-color tfplan >"${E2E_DIR}/apply.log" || fail "apply of the DS record: $(tail -40 "${E2E_DIR}/apply.log")"
 count=$(tf v5 state list | grep -c 'cloudflare_dns_record.record\[')
-pass "created ${count} records of the 21 types in the fixture"
+pass "created ${count} records of 20 of the 21 types in the fixture, the DS after its NS"
 assert_no_changes v5
 pass "no drift after apply"
 names=$(qualified_names v5)
