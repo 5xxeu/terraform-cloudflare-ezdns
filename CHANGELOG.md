@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-30
+
 ### Added
 
 - A `DNSKEY` record below the zone apex fails at plan; Cloudflare accepts `DNSKEY` only at the apex and rejects it at apply (error 9222)
@@ -748,7 +750,8 @@ All notable changes to this project are documented in this file. The format is b
 - Inline aliases pointed to a relative name instead of the full hostname
 - Zone apex (`@`) handling for aliases and nested names
 
-[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.3...v3.1.0
