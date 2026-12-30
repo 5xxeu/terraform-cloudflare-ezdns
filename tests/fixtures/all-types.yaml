@@ -8,6 +8,7 @@ records:
     CAA: [{ content: letsencrypt.org, tag: issue }, { content: letsencrypt.org, tag: iodef, flags: 128 }]
     NS: [{ content: ns1.example.net }]
     OPENPGPKEY: [{ content: mQINBGE }]
+    DNSKEY: [{ data: { flags: 257, protocol: 3, algorithm: 13, public_key: abc } }]
     _dmarc.TXT: [{ content: "v=DMARC1; p=none", ttl: 300 }]
     google._domainkey.TXT: [{ key: dkim, content: "v=DKIM1; p=abc" }]
     ALIASES: [{ name: www, proxied: true }]
@@ -29,7 +30,6 @@ records:
     SSHFP: [{ data: { algorithm: 4, type: 2, fingerprint: abcdef } }]
   sec:
     DS: [{ data: { key_tag: 2371, algorithm: 13, digest_type: 2, digest: abcdef } }]
-    DNSKEY: [{ data: { flags: 257, protocol: 3, algorithm: 13, public_key: abc } }]
     CERT: [{ data: { type: 1, key_tag: 1, algorithm: 8, certificate: abc } }]
   sip:
     NAPTR: [{ data: { order: 100, preference: 10, flags: U, service: E2U+sip, regex: "!^.*$!sip:info@example.com!", replacement: "." } }]

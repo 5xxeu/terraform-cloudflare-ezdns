@@ -1,4 +1,4 @@
-# Scenario 1: the records of the fixture (all 21 types) through the root module
+# Scenario 1: the records of the fixture (20 of the 21 types) through the root module
 
 module "fixture" {
   source = "../fixture"
@@ -7,6 +7,7 @@ module "fixture" {
   zone_name = var.zone_name
   a_value   = var.a_value
   txt_value = var.txt_value
+  with_ds   = var.with_ds
 }
 
 module "dns" {

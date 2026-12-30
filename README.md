@@ -170,7 +170,7 @@ When the zone already has records, adopt them instead of creating them again: se
 - 🧾 **Tests Without Credentials**: The `compile` submodule returns the records of a configuration without a provider, for `terraform test` of your own zone.
 - ✍️ **Editor Support for YAML**: A JSON Schema for records kept in YAML, for completion and highlighting of mistakes before `plan`.
 - 🔀 **Provider v4 and v5**: The same input schema for both major versions of the Cloudflare provider.
-- 🧪 **Tested End to End**: All 21 record types (see [Testing](https://github.com/5xxeu/terraform-cloudflare-ezdns/blob/main/docs/testing.md#end-to-end-tests)), updates, import, names in Unicode, the upgrade from the previous release and the path from provider v4 to v5 are tested against a real Cloudflare zone.
+- 🧪 **Tested End to End**: 20 of the 21 record types (`DNSKEY` with a mocked provider, see [Testing](https://github.com/5xxeu/terraform-cloudflare-ezdns/blob/main/docs/testing.md#end-to-end-tests)), updates, import, names in Unicode, the upgrade from the previous release and the path from provider v4 to v5 are tested against a real Cloudflare zone.
 
 ## Guarantees and Limits
 

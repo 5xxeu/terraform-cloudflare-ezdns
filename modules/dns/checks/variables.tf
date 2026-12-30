@@ -114,6 +114,17 @@ variable "ns_conflicts" {
   }
 }
 
+variable "apex_only" {
+  description = "DNSKEY records below the zone apex"
+  type        = list(string)
+  nullable    = false
+
+  validation {
+    condition     = length(var.apex_only) == 0
+    error_message = "Cloudflare accepts DNSKEY records only at the zone apex (error 9222): move these records to the zone name or remove them:\n${join("\n", var.apex_only)}"
+  }
+}
+
 # The context of the messages
 
 variable "owned_include" {

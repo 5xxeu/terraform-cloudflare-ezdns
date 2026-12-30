@@ -19,3 +19,9 @@ variable "txt_value" {
   type        = string
   default     = "rotation=1"
 }
+
+variable "with_ds" {
+  description = "Whether the delegated name has its DS record: Cloudflare accepts it only once the NS record exists, so the first apply goes without it"
+  type        = bool
+  default     = true
+}

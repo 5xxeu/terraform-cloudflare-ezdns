@@ -1,5 +1,5 @@
 output "records" {
-  description = "Records of the fixture: all 21 record types and ALIASES"
+  description = "Records of the fixture: 20 of the 21 record types (not DNSKEY) and ALIASES"
   value = {
     (local.p) = {
       A = [{ content = var.a_value }, { content = "192.0.2.11", ttl = 600 }]
@@ -53,22 +53,23 @@ output "records" {
     "loc.${local.p}" = {
       LOC = [{ data = { lat_degrees = 59, lat_minutes = 26, lat_seconds = 14, lat_direction = "N", long_degrees = 24, long_minutes = 44, long_seconds = 43, long_direction = "E", altitude = 30, size = 1, precision_horz = 10, precision_vert = 10 } }]
     }
-    # A delegated name: NS takes no other type on its name except DS. Hex values are
-    # digits only, so the case Cloudflare stores them in does not matter
+    # A delegated name: NS takes no other type on its name except DS, and Cloudflare
+    # accepts the DS only once the NS exists (error 9210), so run.sh adds it in a second
+    # apply. Hex values are digits only, so the case Cloudflare stores them in does not
+    # matter. DNSKEY is not here: Cloudflare accepts it only at the zone apex
     "deleg.${local.p}" = {
       NS = [{ content = "ns1.example.com" }]
-      DS = [{ data = { key_tag = 12345, algorithm = 13, digest_type = 2, digest = "0000000000000000000000000000000000000000000000000000000000000003" } }]
-    }
-    "key.${local.p}" = {
-      DNSKEY = [{ data = { flags = 257, protocol = 3, algorithm = 13, public_key = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QA==" } }]
+      DS = var.with_ds ? [{ data = { key_tag = 12345, algorithm = 13, digest_type = 2, digest = "0000000000000000000000000000000000000000000000000000000000000003" } }] : []
     }
     "ptr.${local.p}" = { PTR = [{ content = "host.example.com" }] }
     "cert.${local.p}" = {
       CERT = [{ data = { type = 1, key_tag = 0, algorithm = 0, certificate = "ZXpkbnMgZTJlIGNlcnRpZmljYXRl" } }]
     }
-    # The first label is the SHA-224 of the local part "e2e" (RFC 7929, RFC 8162)
+    # The first label is the SHA-224 of the local part "e2e" (RFC 7929, RFC 8162).
+    # Cloudflare checks that the content is an OpenPGP key: this one is the public key
+    # of a throwaway Ed25519 key of "e2e@example.com" (the private key was not kept)
     "0cf16565a6b9d72f5f40bb26bac1f8e2d2f580c83cb6138cc3f49e0a._openpgpkey.${local.p}" = {
-      OPENPGPKEY = [{ content = "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QA==" }]
+      OPENPGPKEY = [{ content = "mDMEazVcdxYJKwYBBAHaRw8BAQdAhBXFG7wHIeZ058JQxWDforBwJ8eweZfXxRiFi8sRYKa0G2V6ZG5zIGUyZSA8ZTJlQGV4YW1wbGUuY29tPoivBBMWCgBXFiEEG/cV87WsvfNfUWZDjnrxLEbhJBUFAms1XHcbFIAAAAAABAAObWFudTIsMi41KzEuMTIsMCwzAhsBBQsJCAcCAiICBhUKCQgLAgQWAgMBAh4HAheAAAoJEI568SxG4SQVayQBAI02pPjHL2GeMAOquJYkVILv2zGI/7HQRuGwgWfdqHiGAQCWsPhRi1i0+FNUha6fDGo61JBqfNVaPaUaNKOo7nn3Dg==" }]
     }
     "0cf16565a6b9d72f5f40bb26bac1f8e2d2f580c83cb6138cc3f49e0a._smimecert.${local.p}" = {
       SMIMEA = [{ data = { usage = 3, selector = 1, matching_type = 1, certificate = "0000000000000000000000000000000000000000000000000000000000000004" } }]

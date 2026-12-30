@@ -606,6 +606,23 @@ run "ns_without_conflicts" {
   }
 }
 
+# Cloudflare accepts DNSKEY only at the zone apex (error 9222)
+run "dnskey_below_apex" {
+  command = plan
+
+  variables {
+    records = {
+      "@"   = { DNSKEY = [{ data = { flags = 257, protocol = 3, algorithm = 13, public_key = "AQID" } }] }
+      "key" = { DNSKEY = [{ data = { flags = 257, protocol = 3, algorithm = 13, public_key = "BAUG" } }] }
+    }
+  }
+
+  assert {
+    condition     = output.diagnostics.apex_only == ["\"key.example.com\" (DNSKEY) from records[\"key\"][\"DNSKEY\"][0]"]
+    error_message = "Only the DNSKEY below the apex is reported"
+  }
+}
+
 run "cname_at_apex_with_a_allowed" {
   command = plan
 
