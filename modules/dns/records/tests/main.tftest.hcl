@@ -1600,3 +1600,22 @@ run "ipv4_canonical_octets_keep_keys" {
     error_message = "Canonical IPv4 values keep their existing state keys"
   }
 }
+
+run "private_routing_on_a_cname" {
+  command = plan
+
+  variables {
+    records = {
+      "app"  = { CNAME = [{ content = "origin.example.net", proxied = true, private_routing = true }] }
+      "api"  = { A = [{ content = "10.0.0.1", proxied = true, private_routing = true }] }
+      "api6" = { AAAA = [{ content = "fd00::1", proxied = true, private_routing = true }] }
+    }
+  }
+
+  expect_failures = [check.records_private_routing_on_addresses]
+
+  assert {
+    condition     = local.private_routing_types == ["CNAME app.example.com"]
+    error_message = "Only the CNAME is reported"
+  }
+}

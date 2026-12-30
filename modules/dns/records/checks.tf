@@ -239,3 +239,20 @@ check "records_null_mx_alone" {
     error_message = "A name with a null MX (content \".\", RFC 7505) takes no mail and must have no other MX record; senders may still try the other records. Remove the null MX, or the other MX records:\n${join("\n", local.null_mx_with_others)}"
   }
 }
+
+# Cloudflare routes privately only to the origin of a proxied A or AAAA record; on other
+# types the field is not supported. Only a warning: what the API does with it there is
+# not documented, and configurations with it plan as before
+locals {
+  private_routing_types = [
+    for key, rec in local.flat_records : "${rec.type} ${rec.fqdn}"
+    if rec.private_routing == true && !contains(["A", "AAAA"], rec.type)
+  ]
+}
+
+check "records_private_routing_on_addresses" {
+  assert {
+    condition     = length(local.private_routing_types) == 0
+    error_message = "private_routing is supported on proxied A and AAAA records only. Remove it from:\n${join("\n", local.private_routing_types)}"
+  }
+}

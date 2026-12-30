@@ -116,6 +116,8 @@ TERRAFORM_ONLY = {
 # Documents with a wrong shape around records, which the module never sees (the caller
 # passes yamldecode(...).records): only the schema checks them
 SCHEMA_ONLY = {
+    # The module only warns: Cloudflare supports it on A and AAAA, its API on other types is not documented
+    "private_routing on a CNAME": 'records: { app: { CNAME: [{ content: origin.example.net, proxied: true, private_routing: true }] } }',
     "misspelled records key": 'record: { app: { A: [{ content: 192.0.2.10 }] } }',
     "no records key": '{}',
 }

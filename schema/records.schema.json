@@ -301,7 +301,7 @@
           ]
         },
         "private_routing": {
-          "description": "Private network routing to the origin (provider v5 only)",
+          "description": "Private network routing to the origin of a proxied record (provider v5 only)",
           "anyOf": [
             {
               "type": "boolean"
@@ -461,7 +461,7 @@
           ]
         },
         "private_routing": {
-          "description": "Private network routing to the origin (provider v5 only)",
+          "description": "Private network routing to the origin of a proxied record (provider v5 only)",
           "anyOf": [
             {
               "type": "boolean"
@@ -610,17 +610,6 @@
         },
         "proxied": {
           "description": "Proxied by Cloudflare (default: default_proxied)",
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "private_routing": {
-          "description": "Private network routing to the origin (provider v5 only)",
           "anyOf": [
             {
               "type": "boolean"
@@ -790,17 +779,6 @@
         },
         "proxied": {
           "description": "Proxied by Cloudflare (default: default_proxied)",
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "private_routing": {
-          "description": "Private network routing to the origin (provider v5 only)",
           "anyOf": [
             {
               "type": "boolean"
