@@ -1,4 +1,4 @@
-# Scenario 1: the records of the fixture (14 types) through the root module
+# Scenario 1: the records of the fixture (all 21 types) through the root module
 
 module "fixture" {
   source = "../fixture"

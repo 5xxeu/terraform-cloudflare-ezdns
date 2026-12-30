@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Changed
+
+- The end-to-end test creates, imports and checks for drift records of all 21 types against a real zone: `NS` with `DS` on a delegated name, `PTR`, `OPENPGPKEY`, `CERT`, `DNSKEY` and `SMIMEA` were tested with a mocked provider only
+
 ## [3.3.0] - 2026-12-30
 
 ### Added
