@@ -39,6 +39,11 @@ Version 2 changes the record keys in the state (see [Record Keys](record-model.m
 3. Run `terraform plan`. It should only show records that have moved, with no records to add or destroy.
 4. Run `terraform apply`, then delete `dns_migration.tf`. The next `terraform plan` should show no changes.
 
+## To 3.3
+
+- The v5 wrapper sends the `flags` of a `NAPTR` record as text, also when they look like a number (`"1"`): the first plan updates such records once. Letter flags (`"U"`, `"S"`) do not change.
+- `private_routing` on a record other than `A` or `AAAA` now shows a warning; the plan still runs. Remove it from those records.
+
 ## To 3.1: Stricter Checks
 
 > **Configurations with a misspelled attribute in `owned_names` or `unmanaged_ignore`, a map as `tags` in `record_groups`, or `NS` and `A`/`AAAA` records on one name below the apex:** `plan` now fails for them.
