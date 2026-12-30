@@ -135,16 +135,20 @@ locals {
     ],
   ))
 
-  # A CNAME pointing to its own name is a loop. Targets are compared like names: case,
-  # a trailing dot and the short form ("www" on www.example.com) do not matter, and "@"
-  # is the zone name in content already
+  # A CNAME pointing to its own name is a loop. Targets are qualified like names: case and
+  # a trailing dot do not matter, a short target ("www" on www.example.com) gets the zone
+  # name, and a target with a trailing dot, the zone name or a name ending with it is
+  # taken as it is ("@" is the zone name in content already)
   self_cnames = [
     for r in local.records : "\"${r.key}\" from ${r.source}"
     # Terraform 1.9 evaluates both sides of &&, and records of other types may have no content
-    if r.type == "CNAME" && contains([
-      lower(trimsuffix((r.content == null ? "" : r.content), ".")),
-      "${lower(trimsuffix((r.content == null ? "" : r.content), "."))}.${lower(local.zone)}",
-    ], r.fqdn)
+    if r.type == "CNAME" && (
+      endswith(r.content == null ? "" : r.content, ".") ||
+      lower(trimsuffix((r.content == null ? "" : r.content), ".")) == lower(local.zone) ||
+      endswith(lower(r.content == null ? "" : r.content), ".${lower(local.zone)}")
+      ? lower(trimsuffix((r.content == null ? "" : r.content), "."))
+      : "${lower(r.content == null ? "" : r.content)}.${lower(local.zone)}"
+    ) == r.fqdn
   ]
 
   # Listed names that no longer have a conflict, so the list does not keep growing

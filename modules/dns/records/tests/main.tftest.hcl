@@ -1289,6 +1289,33 @@ run "self_cname_apex" {
   }
 }
 
+run "self_cname_qualified_without_dot" {
+  command = plan
+  variables {
+    records = { "www" = { CNAME = [{ content = "www.Example.com" }] } }
+  }
+  assert {
+    condition     = output.diagnostics.self_cnames == ["\"www CNAME\" from records[\"www\"][\"CNAME\"][0]"]
+    error_message = "The records are reported as CNAMEs to their own name"
+  }
+}
+
+# The owner name ends with the zone name twice: a qualified target is not qualified again
+run "qualified_target_does_not_get_another_zone_name" {
+  command = plan
+  variables {
+    records = {
+      "api.example.com.example.com" = { CNAME = [{ content = "api.example.com." }] }
+      "example.com.example.com"     = { CNAME = [{ content = "@" }] }
+      "www.example.com.example.com" = { CNAME = [{ content = "www.example.com" }] }
+    }
+  }
+  assert {
+    condition     = output.diagnostics.self_cnames == []
+    error_message = "The CNAMEs point to other names"
+  }
+}
+
 run "cname_to_another_name" {
   command = plan
 
