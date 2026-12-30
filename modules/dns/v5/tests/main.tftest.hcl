@@ -18,9 +18,10 @@ variables {
       MX      = [{ content = "mx.example.com", priority = 5 }]
       CAA     = [{ content = "letsencrypt.org", tag = "issue" }]
       ALIASES = [{ name = "support" }]
-      DNSKEY  = [{ data = { flags = 257, protocol = 3, algorithm = 13, public_key = "abc" } }]
       NAPTR   = [{ data = { order = 100, preference = 10, flags = "U", service = "E2U+sip", regex = "!^.*0sip:info@example.com!", replacement = "." } }]
     }
+    # Cloudflare accepts DNSKEY only at the zone apex
+    "@" = { DNSKEY = [{ data = { flags = 257, protocol = 3, algorithm = 13, public_key = "abc" } }] }
     "_sip._tcp" = {
       SRV = [{ key = "sip", data = { priority = 10, weight = 5, port = 5060, target = "sip.example.com" } }]
     }
@@ -56,7 +57,7 @@ run "plan" {
   }
 
   assert {
-    condition     = cloudflare_dns_record.record["app DNSKEY ${substr(sha1(jsonencode({ flags = "257", protocol = "3", algorithm = "13", public_key = "abc" })), 0, 12)}"].data.flags == 257
+    condition     = cloudflare_dns_record.record["@ DNSKEY ${substr(sha1(jsonencode({ flags = "257", protocol = "3", algorithm = "13", public_key = "abc" })), 0, 12)}"].data.flags == 257
     error_message = "DNSKEY flags"
   }
 

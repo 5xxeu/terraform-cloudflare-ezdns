@@ -16,6 +16,7 @@ variables {
   not_owned           = []
   cname_conflicts     = []
   ns_conflicts        = []
+  apex_only           = []
   owned_include       = ["example.com"]
   owned_exclude       = []
   minimum_ttl         = 60
@@ -128,6 +129,16 @@ run "ns_conflicts" {
   }
 
   expect_failures = [var.ns_conflicts]
+}
+
+run "apex_only" {
+  command = plan
+
+  variables {
+    apex_only = ["\"key.example.com\" (DNSKEY) from records[\"key\"][\"DNSKEY\"][0]"]
+  }
+
+  expect_failures = [var.apex_only]
 }
 
 run "several_problems_fail_each_check" {

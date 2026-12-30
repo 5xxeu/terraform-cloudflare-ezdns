@@ -17,5 +17,6 @@ output "flat_records" {
     var.not_owned,
     var.cname_conflicts,
     var.ns_conflicts,
+    var.apex_only,
   ]
 }

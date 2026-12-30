@@ -25,6 +25,7 @@ No resources.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_apex_only"></a> [apex\_only](#input\_apex\_only) | DNSKEY records below the zone apex | `list(string)` | n/a | yes |
 | <a name="input_cname_conflicts"></a> [cname\_conflicts](#input\_cname\_conflicts) | Names where a CNAME shares the name with other records, or with another CNAME | `list(string)` | n/a | yes |
 | <a name="input_duplicates"></a> [duplicates](#input\_duplicates) | Records with the same key, or the same record written in different forms under different keys | `list(string)` | n/a | yes |
 | <a name="input_flat_records"></a> [flat\_records](#input\_flat\_records) | output.flat\_records of modules/dns/records, passed through by output.flat\_records once all checks pass | `any` | n/a | yes |

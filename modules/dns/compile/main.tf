@@ -39,6 +39,7 @@ module "checks" {
   not_owned           = module.records.diagnostics.not_owned
   cname_conflicts     = module.records.diagnostics.cname_conflicts
   ns_conflicts        = module.records.diagnostics.ns_conflicts
+  apex_only           = module.records.diagnostics.apex_only
   owned_include       = module.records.diagnostics.owned_include
   owned_exclude       = module.records.diagnostics.owned_exclude
   minimum_ttl         = module.records.diagnostics.minimum_ttl

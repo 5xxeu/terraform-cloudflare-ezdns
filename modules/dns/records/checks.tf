@@ -85,6 +85,11 @@ locals {
     for name, group in local.by_name : "\"${name}\": ${join(", ", [for r in group : "${r.type} from ${r.source}"])}"
     if name != lower(local.zone) && anytrue([for r in group : r.type == "NS"]) && anytrue([for r in group : contains(["A", "AAAA"], r.type)])
   ]
+  # Cloudflare accepts DNSKEY records only at the zone apex (error 9222)
+  apex_only = [
+    for r in local.records : "\"${r.fqdn}\" (${r.type}) from ${r.source}"
+    if r.type == "DNSKEY" && r.fqdn != lower(local.zone)
+  ]
   # TTLs below minimum_ttl (records that are not proxied; 1 means automatic), and a
   # default_ttl below it even when no record uses it. The plan is not known here, so a
   # zone on Enterprise opts in with minimum_ttl = 30
