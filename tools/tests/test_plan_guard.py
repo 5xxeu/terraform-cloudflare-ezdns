@@ -220,6 +220,25 @@ class PlanGuardTest(unittest.TestCase):
             p = plan(*other, record(BASE.format("files new"), ["create"], None, files))
             self.assertTrue(run(p, "--zone", "example.com", "--module", "module.dns"))
 
+    def test_v4_record_written_with_value(self):
+        # A cloudflare_record of provider 4.x written with value has an empty content
+        v4 = 'module.dns.cloudflare_record.record["{}"]'
+        web = {**WEB, "zone_id": "z", "content": "", "value": "192.0.2.1"}
+        files = {"name": "files", "type": "A", "zone_id": "z", "proxied": False, "content": "", "value": "192.0.2.1"}
+        keep = record(v4.format("web"), ["no-op"], web, web, rtype="cloudflare_record")
+        p = plan(keep, record(v4.format("files"), ["create"], None, files, rtype="cloudflare_record"))
+        self.assertTrue(run(p, "--zone", "example.com"))
+        # Another address is not hidden: the empty contents are not one value
+        p = plan(keep, record(v4.format("files"), ["create"], None, {**files, "value": "192.0.2.2"}, rtype="cloudflare_record"))
+        self.assertEqual(run(p, "--zone", "example.com"), [])
+        # The proxy turned off on a value-only record, also when the plan moves it to content
+        for after in ({**web, "proxied": False}, {**web, "proxied": False, "content": "192.0.2.1", "value": None}):
+            p = plan(record(v4.format("web"), ["update"], web, after, rtype="cloudflare_record"))
+            self.assertIn("turns off the proxy", run(p, "--zone", "example.com", "--max-deletes", "1")[0])
+        # A value known only after apply is unknown content
+        p = plan(keep, record(v4.format("files"), ["create"], None, {**files, "value": None}, {"value": True}, rtype="cloudflare_record"))
+        self.assertTrue(run(p, "--zone", "example.com"))
+
     def test_unproxied_record_on_a_proxied_name_passes(self):
         # A new unproxied A on a name that keeps its proxied A is proxied by Cloudflare too
         web = {**WEB, "zone_id": "z"}

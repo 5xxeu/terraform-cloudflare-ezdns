@@ -156,6 +156,18 @@ SVC_PARAM = re.compile(r'\s*([^\s="]+)(?:=("(?:[^"\\]|\\.)*"|[^\s"]*))?')
 LOOSE_HINT = re.compile(r'(?:ipv4hint|ipv6hint)="?([^"\s]*)', re.IGNORECASE)
 
 
+def legacy_value(record, unknown=None):
+    """A cloudflare_record of provider 4.x written with value (deprecated) has its value
+    there and content empty: the record as if written with content, and its unknown
+    values the same way."""
+    unknown = unknown or {}
+    if "value" not in record and "value" not in unknown or (isinstance(record.get("content"), str) and record["content"]):
+        return record, unknown
+    if unknown.get("content") and not unknown.get("value") and not isinstance(record.get("value"), str):
+        return record, unknown
+    return {**record, "content": record.get("value")}, {**unknown, "content": bool(unknown.get("value"))}
+
+
 def data_items(data):
     """The data of a record as a list: an object in provider 5.x, a list of one in 4.x."""
     return data if isinstance(data, list) else [data]
@@ -357,9 +369,8 @@ def check(plan, args):
         exempt = address in exact or allowed(address, args.allow)
         change = rc.get("change", {})
         actions = change.get("actions", [])
-        before = change.get("before") or {}
-        after = change.get("after") or {}
-        after_unknown = change.get("after_unknown") or {}
+        before, _ = legacy_value(change.get("before") or {})
+        after, after_unknown = legacy_value(change.get("after") or {}, change.get("after_unknown") or {})
         # A forgotten record (a removed block with destroy = false) stays in Cloudflare as it
         # is and only leaves the state, so for the checks it does not change
         if actions == ["forget"]:
