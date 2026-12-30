@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end test against a real Cloudflare zone: creates records of 14 types
+# End-to-end test against a real Cloudflare zone: creates records of all 21 types
 # under a label of this run, checks updates, import and names in
 # Unicode, an upgrade from the previous release, the migration of the keys of 2.x, the
 # path of a configuration on provider v4, and deletes everything at the end.
@@ -180,7 +180,7 @@ pass "plan-guard --unmanaged lists a record added by hand next to new records, w
 # Scenario 1: create the records of the fixture, then check there is no drift
 tf v5 apply -auto-approve -no-color >"${E2E_DIR}/apply.log" || fail "apply: $(tail -40 "${E2E_DIR}/apply.log")"
 count=$(tf v5 state list | grep -c 'cloudflare_dns_record.record\[')
-pass "created ${count} records of the 14 types in the fixture"
+pass "created ${count} records of the 21 types in the fixture"
 assert_no_changes v5
 pass "no drift after apply"
 names=$(qualified_names v5)
