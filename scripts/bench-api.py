@@ -8,7 +8,7 @@ Three steps, in a copy of tests/bench/api in a temporary directory:
   1. plan, with the lookups and an import block for every configured record
   2. apply of that plan (the imports)
   3. a plan with nothing to change (a later run), with the lookups, and with
-     --no-lookups-plan also without them
+     --no-lookups-plan also without them; it fails if it plans a change
 
 For each step it prints the requests by kind, the pages of the lookups, the wall time
 with pacing off, and the time the requests take at the default pacing of the provider
@@ -132,6 +132,9 @@ class Server(ThreadingHTTPServer):
 def run(args, cwd, env):
     started = time.monotonic()
     result = subprocess.run(["terraform", *args], cwd=cwd, env=env, capture_output=True, text=True)
+    # With -detailed-exitcode, 2 is a plan with changes: after the apply nothing may change
+    if result.returncode == 2 and "-detailed-exitcode" in args:
+        sys.exit(f"terraform {' '.join(args)} plans changes after the apply, the timing is not of a plan without changes:\n{result.stdout[-3000:]}")
     if result.returncode != 0:
         sys.exit(f"terraform {' '.join(args)} failed:\n{result.stdout[-3000:]}\n{result.stderr[-3000:]}")
     return time.monotonic() - started
@@ -171,7 +174,7 @@ def main():
         steps = [
             ("plan with imports", ["plan", "-out=tfplan", "-lock=false", *tf_vars]),
             ("apply (imports)", ["apply", "-lock=false", "-auto-approve", "tfplan"]),
-            ("plan, nothing to change", ["plan", "-lock=false", *tf_vars]),
+            ("plan, nothing to change", ["plan", "-lock=false", "-detailed-exitcode", *tf_vars]),
         ]
         if args.no_lookups_plan:
             steps.append(("plan without lookups", ["plan", "-lock=false", *tf_vars, "-var", "lookups=false"]))
