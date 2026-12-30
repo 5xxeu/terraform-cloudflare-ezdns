@@ -79,6 +79,24 @@ run "zone_lookup" {
   }
 }
 
+run "naptr_flags_that_look_like_numbers_stay_text" {
+  command = plan
+  variables {
+    records = {
+      "sip" = {
+        NAPTR = [
+          { data = { order = 100, preference = 10, flags = "1", service = "E2U+sip", regex = "!^.*$!sip:a@example.com!", replacement = "." } },
+          { data = { order = 100, preference = 20, flags = "01", service = "E2U+sip", regex = "!^.*$!sip:b@example.com!", replacement = "." } },
+        ]
+      }
+    }
+  }
+  assert {
+    condition     = toset([for k, r in cloudflare_dns_record.record : jsonencode(r.data.flags) if r.type == "NAPTR"]) == toset(["\"1\"", "\"01\""])
+    error_message = "NAPTR flags are sent as written, as text"
+  }
+}
+
 run "comments_and_tags" {
   command = plan
 

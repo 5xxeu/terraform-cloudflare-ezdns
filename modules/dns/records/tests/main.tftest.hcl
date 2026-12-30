@@ -1289,6 +1289,33 @@ run "self_cname_apex" {
   }
 }
 
+run "self_cname_qualified_without_dot" {
+  command = plan
+  variables {
+    records = { "www" = { CNAME = [{ content = "www.Example.com" }] } }
+  }
+  assert {
+    condition     = output.diagnostics.self_cnames == ["\"www CNAME\" from records[\"www\"][\"CNAME\"][0]"]
+    error_message = "The records are reported as CNAMEs to their own name"
+  }
+}
+
+# The owner name ends with the zone name twice: a qualified target is not qualified again
+run "qualified_target_does_not_get_another_zone_name" {
+  command = plan
+  variables {
+    records = {
+      "api.example.com.example.com" = { CNAME = [{ content = "api.example.com." }] }
+      "example.com.example.com"     = { CNAME = [{ content = "@" }] }
+      "www.example.com.example.com" = { CNAME = [{ content = "www.example.com" }] }
+    }
+  }
+  assert {
+    condition     = output.diagnostics.self_cnames == []
+    error_message = "The CNAMEs point to other names"
+  }
+}
+
 run "cname_to_another_name" {
   command = plan
 
@@ -1571,5 +1598,24 @@ run "ipv4_canonical_octets_keep_keys" {
       "app A 0.0.0.0", "app A 10.1.1.1", "app A 192.0.2.1", "app A 255.255.255.255"
     ])
     error_message = "Canonical IPv4 values keep their existing state keys"
+  }
+}
+
+run "private_routing_on_a_cname" {
+  command = plan
+
+  variables {
+    records = {
+      "app"  = { CNAME = [{ content = "origin.example.net", proxied = true, private_routing = true }] }
+      "api"  = { A = [{ content = "10.0.0.1", proxied = true, private_routing = true }] }
+      "api6" = { AAAA = [{ content = "fd00::1", proxied = true, private_routing = true }] }
+    }
+  }
+
+  expect_failures = [check.records_private_routing_on_addresses]
+
+  assert {
+    condition     = local.private_routing_types == ["CNAME app.example.com"]
+    error_message = "Only the CNAME is reported"
   }
 }

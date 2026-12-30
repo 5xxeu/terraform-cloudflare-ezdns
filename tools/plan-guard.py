@@ -156,6 +156,18 @@ SVC_PARAM = re.compile(r'\s*([^\s="]+)(?:=("(?:[^"\\]|\\.)*"|[^\s"]*))?')
 LOOSE_HINT = re.compile(r'(?:ipv4hint|ipv6hint)="?([^"\s]*)', re.IGNORECASE)
 
 
+def legacy_value(record, unknown=None):
+    """A cloudflare_record of provider 4.x written with value (deprecated) has its value
+    there and content empty: the record as if written with content, and its unknown
+    values the same way."""
+    unknown = unknown or {}
+    if "value" not in record and "value" not in unknown or (isinstance(record.get("content"), str) and record["content"]):
+        return record, unknown
+    if unknown.get("content") and not unknown.get("value") and not isinstance(record.get("value"), str):
+        return record, unknown
+    return {**record, "content": record.get("value")}, {**unknown, "content": bool(unknown.get("value"))}
+
+
 def data_items(data):
     """The data of a record as a list: an object in provider 5.x, a list of one in 4.x."""
     return data if isinstance(data, list) else [data]
@@ -315,6 +327,10 @@ def check(plan, args):
     # HTTPS and SVCB records that get new addresses in ipv4hint or ipv6hint (or hints known
     # only after apply): a hidden address there publishes the origin as an unproxied A does
     hinted, hint_leaks = [], []
+    # A and AAAA records with a known name, before and after the apply: one proxied A or
+    # AAAA hides every A and AAAA of its name (Cloudflare treats them all as proxied), so
+    # the addresses of the unproxied ones on that name are hidden too
+    addresses = []
 
     # --zone qualifies the names of one zone: of --zone-id, or of a plan with one zone.
     # Names of other zones are compared without it (a name as written also matches the
@@ -353,9 +369,8 @@ def check(plan, args):
         exempt = address in exact or allowed(address, args.allow)
         change = rc.get("change", {})
         actions = change.get("actions", [])
-        before = change.get("before") or {}
-        after = change.get("after") or {}
-        after_unknown = change.get("after_unknown") or {}
+        before, _ = legacy_value(change.get("before") or {})
+        after, after_unknown = legacy_value(change.get("after") or {}, change.get("after_unknown") or {})
         # A forgotten record (a removed block with destroy = false) stays in Cloudflare as it
         # is and only leaves the state, so for the checks it does not change
         if actions == ["forget"]:
@@ -387,6 +402,13 @@ def check(plan, args):
                               (kept or {}, (kept or {}).get("proxied") is True)):
             if proxied and hidden_value(side):
                 hidden[hidden_value(side)] = hidden.get(hidden_value(side), False) or own
+        for when, side, proxied, unknown in (("before", before, before.get("proxied") is True, {}),
+                                             ("after", after, maybe_proxied, after_unknown),
+                                             ("before", kept or {}, (kept or {}).get("proxied") is True, {}),
+                                             ("after", kept or {}, (kept or {}).get("proxied") is True, {})):
+            if str(side.get("type", "")).upper() in ("A", "AAAA") and side.get("name") and hidden_value(side) \
+                    and not any(unknown.get(k) for k in ("name", "zone_id", "type")):
+                addresses.append((when, side, proxied, own))
         if maybe_proxied and after_unknown.get("content"):
             for kind in value_kinds(after, after_unknown):
                 hidden_unknown[kind] = hidden_unknown.get(kind, False) or own
@@ -464,6 +486,24 @@ def check(plan, args):
         return any(r.get("zone_id") == before.get("zone_id") and fqdn(r.get("name"), zone_of(before)) == fqdn(before.get("name"), zone_of(before))
                    for r in remaining_proxied)
 
+    def name_of(record):
+        return record.get("zone_id"), fqdn(record.get("name"), zone_of(record))
+
+    # The addresses hidden only because a proxied A or AAAA shares their name, with those
+    # names: a record on such a name publishes nothing while the name stays proxied
+    direct, by_name = set(hidden), {}
+    for when in ("before", "after"):
+        proxied_names = {}
+        for side, record, proxied, own in addresses:
+            if side == when and proxied:
+                proxied_names[name_of(record)] = proxied_names.get(name_of(record), False) or own
+        for side, record, proxied, own in addresses:
+            if side == when and not proxied and name_of(record) in proxied_names:
+                value = hidden_value(record)
+                hidden[value] = hidden.get(value, False) or own or proxied_names[name_of(record)]
+                if value not in direct:
+                    by_name.setdefault(value, set()).add(name_of(record))
+
     for address, after, after_unknown, new, own in created:
         if after.get("proxied") is True or address in proxy_off or address in unknown_proxy:
             continue
@@ -476,7 +516,9 @@ def check(plan, args):
             kinds = value_kinds(after, after_unknown)
             values = [] if after_unknown.get("content") else [
                 hidden_value({**after, "type": "CNAME" if kind == "CNAME " else "A"}) for kind in kinds]
-            if any(v in hidden and (own or hidden[v]) for v in values):
+            # An address hidden only by its name stays hidden on a name that keeps a proxied record
+            if any(v in hidden and (own or hidden[v]) and not (name_of(after) in by_name.get(v, ()) and still_proxied(after))
+                   for v in values):
                 (unknown_proxy if after_unknown.get("proxied") else proxy_off).append(address)
                 continue
             if any(kind in hidden_unknown and (own or hidden_unknown[kind]) for kind in kinds) \

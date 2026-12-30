@@ -59,6 +59,12 @@ TXT:
   - content: "0123"    # not: content: 0123 ->  "123"
 ```
 
+Names are keys, and the module cannot see what yamldecode did to them: an unquoted `on`, `yes` or `y` becomes the name `true`, `no`, `off` or `n` the name `false`, `010` the name `10`. A key written twice in a mapping keeps only the last one, also without an error: a second `app:` under `records` replaces all the records of the first, a second `proxied:` the first value. Check the files before `plan` with `tools/yaml-check.py` (Python with PyYAML), which reports both with their lines and fails (exit status 1); quote such names (`"on":`, `"010":`):
+
+```sh
+python3 .terraform/modules/dns/tools/yaml-check.py records.ezdns.yaml mail.ezdns.yaml
+```
+
 ## Records in Several Files
 
 `merge()` of two decoded YAML files is shallow: when both have records on `"@"`, the second file replaces all `"@"` records of the first, without an error. `record_groups` merges them instead, by name and type, and each group can have defaults of its own:

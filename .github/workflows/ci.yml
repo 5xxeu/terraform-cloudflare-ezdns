@@ -214,7 +214,9 @@ jobs:
         with:
           terraform_wrapper: false
       - run: python3 scripts/check-versions.py
+      - run: pip install --quiet pyyaml==6.0.3
       - run: python3 -m unittest discover -s tools/tests -v
+      - run: python3 tools/yaml-check.py examples/yaml/*.yaml
       - run: python3 scripts/test-zone-converter.py
       # The YAML that zone-to-ezdns.py writes from the fixture must pass the module
       # without errors or warnings (exit status 1: the fixture has records it skips)

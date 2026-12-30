@@ -133,6 +133,15 @@ class MovedBlocksTest(unittest.TestCase):
         p = plan(record("a", ["delete"], v4, None, rtype="cloudflare_record"), record("b", ["create"], None, v4, rtype="cloudflare_record"))
         self.assertEqual(run(p)[1].count("moved {"), 1)
 
+    def test_v4_records_written_with_value(self):
+        # content is empty when a cloudflare_record of provider 4.x has its value in value
+        one = {**A, "content": "", "value": "192.0.2.1"}
+        two = {**A, "content": "", "value": "192.0.2.2"}
+        p = plan(record("a", ["delete"], one, None, rtype="cloudflare_record"), record("b", ["create"], None, two, rtype="cloudflare_record"))
+        self.assertNotIn("moved {", run(p)[1])
+        p = plan(record("a", ["delete"], one, None, rtype="cloudflare_record"), record("b", ["create"], None, {**one, "content": "192.0.2.1", "value": None}, rtype="cloudflare_record"))
+        self.assertEqual(run(p)[1].count("moved {"), 1)
+
     def test_numbers_in_data_match_in_any_form(self):
         srv = {"zone_id": "z", "name": "_sip._tcp", "type": "SRV",
                "data": {"priority": 10, "weight": 5, "port": 5060, "target": "sip.example.com"}}

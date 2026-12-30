@@ -124,7 +124,9 @@ resource "cloudflare_dns_record" "record" {
   settings        = each.value.settings
   private_routing = each.value.private_routing
 
-  # Numeric flags (CAA, DNSKEY) are sent as numbers, NAPTR flags as a string
+  # Numeric flags (CAA, DNSKEY) are sent as numbers, NAPTR flags as a string, also one
+  # that looks like a number ("1"). flags picks from a tuple, which keeps the type of each
+  # element: a conditional would convert both to one type
   data = each.value.data == null ? null : {
     algorithm      = lookup(each.value.data, "algorithm", null)
     altitude       = lookup(each.value.data, "altitude", null)
@@ -132,7 +134,7 @@ resource "cloudflare_dns_record" "record" {
     digest         = lookup(each.value.data, "digest", null)
     digest_type    = lookup(each.value.data, "digest_type", null)
     fingerprint    = lookup(each.value.data, "fingerprint", null)
-    flags          = try(tonumber(each.value.data["flags"]), lookup(each.value.data, "flags", null))
+    flags          = [try(tonumber(each.value.data["flags"]), null), lookup(each.value.data, "flags", null)][contains(["CAA", "DNSKEY"], each.value.type) ? 0 : 1]
     key_tag        = lookup(each.value.data, "key_tag", null)
     lat_degrees    = lookup(each.value.data, "lat_degrees", null)
     lat_direction  = lookup(each.value.data, "lat_direction", null)

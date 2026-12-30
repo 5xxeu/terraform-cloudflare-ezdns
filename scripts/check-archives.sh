@@ -34,7 +34,7 @@ check() {
 
 common="main.tf variables.tf outputs.tf versions.tf modules/dns/v5/main.tf modules/dns/v5/import.tf modules/dns/prepare/main.tf modules/dns/records/main.tf modules/dns/checks/main.tf schema/records.schema.json README.md CHANGELOG.md LICENSE VERSION"
 tests='(^|/)tests/|^\.github/|(^|/)\.terraform|\.tftest\.hcl$'
-check full "$1" "$common modules/dns/v4/main.tf modules/dns/v4/variables.tf modules/dns/v4/outputs.tf modules/dns/v4/versions.tf modules/dns/v5/migrate-from-v4.tf modules/dns/compile/main.tf modules/dns/idna/main.tf tools/zone-to-ezdns.py tools/plan-guard.py" "$tests" modules/dns/v4
+check full "$1" "$common modules/dns/v4/main.tf modules/dns/v4/variables.tf modules/dns/v4/outputs.tf modules/dns/v4/versions.tf modules/dns/v5/migrate-from-v4.tf modules/dns/compile/main.tf modules/dns/idna/main.tf tools/zone-to-ezdns.py tools/plan-guard.py tools/yaml-check.py" "$tests" modules/dns/v4
 check v5 "$2" "$common" "$tests|^modules/dns/(v4|compile|idna)/|^tools/|migrate-from-v4\.tf\$"
 
 [ "$status" = 0 ] && echo "Archives are complete"

@@ -201,6 +201,56 @@ class PlanGuardTest(unittest.TestCase):
         )
         self.assertIn("turns off the proxy", run(p, "--max-deletes", "1")[0])
 
+    def test_unproxied_address_of_a_proxied_name_published_elsewhere_fails(self):
+        # One proxied A hides every A and AAAA of its name: the unproxied neighbour's
+        # address is hidden too, and an unproxied record or a hint elsewhere publishes it
+        web = {**WEB, "zone_id": "z"}
+        for neighbour in ({**web, "content": "192.0.2.2", "proxied": False},
+                          {**web, "type": "AAAA", "content": "2001:db8::2", "proxied": False}):
+            keep = (record(BASE.format("web A 192.0.2.1"), ["no-op"], web, web),
+                    record(BASE.format("web neighbour"), ["no-op"], neighbour, neighbour))
+            files = {**neighbour, "name": "files"}
+            hint = {"name": "files", "type": "HTTPS", "zone_id": "z", "proxied": False,
+                    "data": {"priority": 1, "target": ".", "value": f'ipv4hint="{neighbour["content"]}"'}}
+            for new in (files, hint):
+                p = plan(*keep, record(BASE.format("files new"), ["create"], None, new))
+                self.assertTrue(run(p, "--zone", "example.com"), (neighbour["type"], new["type"]))
+            # The same name in another module: still hidden
+            other = (record('module.other.cloudflare_dns_record.web', ["no-op"], web, web), keep[1])
+            p = plan(*other, record(BASE.format("files new"), ["create"], None, files))
+            self.assertTrue(run(p, "--zone", "example.com", "--module", "module.dns"))
+
+    def test_v4_record_written_with_value(self):
+        # A cloudflare_record of provider 4.x written with value has an empty content
+        v4 = 'module.dns.cloudflare_record.record["{}"]'
+        web = {**WEB, "zone_id": "z", "content": "", "value": "192.0.2.1"}
+        files = {"name": "files", "type": "A", "zone_id": "z", "proxied": False, "content": "", "value": "192.0.2.1"}
+        keep = record(v4.format("web"), ["no-op"], web, web, rtype="cloudflare_record")
+        p = plan(keep, record(v4.format("files"), ["create"], None, files, rtype="cloudflare_record"))
+        self.assertTrue(run(p, "--zone", "example.com"))
+        # Another address is not hidden: the empty contents are not one value
+        p = plan(keep, record(v4.format("files"), ["create"], None, {**files, "value": "192.0.2.2"}, rtype="cloudflare_record"))
+        self.assertEqual(run(p, "--zone", "example.com"), [])
+        # The proxy turned off on a value-only record, also when the plan moves it to content
+        for after in ({**web, "proxied": False}, {**web, "proxied": False, "content": "192.0.2.1", "value": None}):
+            p = plan(record(v4.format("web"), ["update"], web, after, rtype="cloudflare_record"))
+            self.assertIn("turns off the proxy", run(p, "--zone", "example.com", "--max-deletes", "1")[0])
+        # A value known only after apply is unknown content
+        p = plan(keep, record(v4.format("files"), ["create"], None, {**files, "value": None}, {"value": True}, rtype="cloudflare_record"))
+        self.assertTrue(run(p, "--zone", "example.com"))
+
+    def test_unproxied_record_on_a_proxied_name_passes(self):
+        # A new unproxied A on a name that keeps its proxied A is proxied by Cloudflare too
+        web = {**WEB, "zone_id": "z"}
+        new = {**web, "content": "192.0.2.2", "proxied": False}
+        p = plan(record(BASE.format("web A 192.0.2.1"), ["no-op"], web, web),
+                 record(BASE.format("web A 192.0.2.2"), ["create"], None, new))
+        self.assertEqual(run(p, "--zone", "example.com"), [])
+        # Unless the proxied A is new as well: it may be created after the unproxied one
+        p = plan(record(BASE.format("web A 192.0.2.1"), ["create"], None, web),
+                 record(BASE.format("web A 192.0.2.2"), ["create"], None, new))
+        self.assertTrue(run(p, "--zone", "example.com"))
+
     def test_neighbours_outside_the_module_are_checked(self):
         aaaa = {"name": "web", "type": "AAAA", "content": "2001:db8::1", "proxied": False, "zone_id": "z"}
         p = plan(

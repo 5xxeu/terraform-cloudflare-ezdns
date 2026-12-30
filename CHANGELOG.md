@@ -4,6 +4,21 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- `tools/yaml-check.py` reports what `yamldecode` changes in record files without an error: a key written twice in a mapping (only the last one counts, so a second `app:` drops the records of the first) and unquoted names that YAML 1.1 reads as booleans or numbers (`on` becomes the name `true`, `010` the name `10`); see [YAML](docs/yaml.md)
+
+- A warning for `private_routing` on a record other than `A` or `AAAA` (a `CNAME`, also from `ALIASES`): Cloudflare supports private network routing only for proxied `A` and `AAAA` records. The schema no longer accepts it on `CNAME` and `ALIASES`, and [Inputs](docs/reference.md) no longer lists `CNAME`
+
+### Fixed
+
+- `tools/plan-guard.py` takes the addresses of unproxied `A` and `AAAA` records on a name with a proxied `A` or `AAAA` as hidden, as Cloudflare treats all of them as proxied: such an address in a new unproxied record or an address hint elsewhere fails the plan. Before, only the addresses of the proxied records counted
+- `tools/plan-guard.py` and `tools/moved-blocks.py` read the address of a `cloudflare_record` of provider 4.x written with `value` (deprecated) from `value` when `content` is empty: before, plan-guard did not see such a record hidden by the proxy, and moved-blocks proposed a `moved` block between two of them with different addresses
+- The v5 wrapper sends the `flags` of a `NAPTR` record as text also when it looks like a number (`"1"`); before, it sent a number, as it does for `CAA` and `DNSKEY`
+- A CNAME whose owner name ends with the zone name twice (`api.example.com.example.com`) and whose target is qualified (`api.example.com.`, `@`) is no longer reported as a CNAME to its own name: the check added the zone name to every target, also to a qualified one
+- `tools/zone-to-ezdns.py` fails (exit status 2) on a record with null or non-text `content`, a non-boolean `private_routing` or `settings` field, or boolean CAA `flags`; before, it wrote the text `"None"` or dropped the field. A record with a null ID gets no stable key instead of `cf-none`, and TXT records that are one text split into other strings are not called copies to delete: the note asks to check which form the readers need
+- The first example of [Checking Plans Before Apply](docs/plan-guard.md) chains its commands with `&&`: as separate lines, `terraform apply` ran after a failed check in a shell without `set -e`; `tfplan` and `tfplan.json` are in `.gitignore`
+
 ## [3.2.0] - 2026-12-18
 
 ### Added

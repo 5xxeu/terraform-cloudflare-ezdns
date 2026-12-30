@@ -151,7 +151,11 @@ def schema():
     }
     proxied = {
         "proxied": {"description": "Proxied by Cloudflare (default: default_proxied)", "type": "boolean"},
-        "private_routing": {"description": "Private network routing to the origin (provider v5 only)", "type": "boolean"},
+    }
+    # Cloudflare routes privately only to the origin of a proxied A or AAAA record
+    address = {
+        **proxied,
+        "private_routing": {"description": "Private network routing to the origin of a proxied record (provider v5 only)", "type": "boolean"},
     }
 
     def record(properties, required_fields, description):
@@ -167,8 +171,8 @@ def schema():
         }
 
     types = {
-        "A": record({**proxied, "content": {"description": "IPv4 address", "type": "string", "format": "ipv4", "pattern": r"^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$"}}, ["content"], "A record"),
-        "AAAA": record({**proxied, "content": {"description": "IPv6 address", "type": "string", "format": "ipv6"}}, ["content"], "AAAA record"),
+        "A": record({**address, "content": {"description": "IPv4 address", "type": "string", "format": "ipv4", "pattern": r"^(0|[1-9][0-9]{0,2})(\.(0|[1-9][0-9]{0,2})){3}$"}}, ["content"], "A record"),
+        "AAAA": record({**address, "content": {"description": "IPv6 address", "type": "string", "format": "ipv6"}}, ["content"], "AAAA record"),
         "CNAME": record({**proxied, "content": hostname("Target hostname, @ for the zone apex", "@")}, ["content"], "CNAME record"),
         "ALIASES": record(
             {**proxied, "name": {"description": "Name of a CNAME pointing to this name", "type": "string", "pattern": f"^{NAME}$"}},

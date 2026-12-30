@@ -7,6 +7,9 @@
 *.tfstate.*
 *.tfvars
 crash.log
+tfplan
+tfplan.json
+*.tfplan
 
 # End-to-end test runs
 tests/e2e/.upgrade-from/

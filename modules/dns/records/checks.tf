@@ -135,16 +135,20 @@ locals {
     ],
   ))
 
-  # A CNAME pointing to its own name is a loop. Targets are compared like names: case,
-  # a trailing dot and the short form ("www" on www.example.com) do not matter, and "@"
-  # is the zone name in content already
+  # A CNAME pointing to its own name is a loop. Targets are qualified like names: case and
+  # a trailing dot do not matter, a short target ("www" on www.example.com) gets the zone
+  # name, and a target with a trailing dot, the zone name or a name ending with it is
+  # taken as it is ("@" is the zone name in content already)
   self_cnames = [
     for r in local.records : "\"${r.key}\" from ${r.source}"
     # Terraform 1.9 evaluates both sides of &&, and records of other types may have no content
-    if r.type == "CNAME" && contains([
-      lower(trimsuffix((r.content == null ? "" : r.content), ".")),
-      "${lower(trimsuffix((r.content == null ? "" : r.content), "."))}.${lower(local.zone)}",
-    ], r.fqdn)
+    if r.type == "CNAME" && (
+      endswith(r.content == null ? "" : r.content, ".") ||
+      lower(trimsuffix((r.content == null ? "" : r.content), ".")) == lower(local.zone) ||
+      endswith(lower(r.content == null ? "" : r.content), ".${lower(local.zone)}")
+      ? lower(trimsuffix((r.content == null ? "" : r.content), "."))
+      : "${lower(r.content == null ? "" : r.content)}.${lower(local.zone)}"
+    ) == r.fqdn
   ]
 
   # Listed names that no longer have a conflict, so the list does not keep growing
@@ -233,5 +237,22 @@ check "records_null_mx_alone" {
   assert {
     condition     = length(local.null_mx_with_others) == 0
     error_message = "A name with a null MX (content \".\", RFC 7505) takes no mail and must have no other MX record; senders may still try the other records. Remove the null MX, or the other MX records:\n${join("\n", local.null_mx_with_others)}"
+  }
+}
+
+# Cloudflare routes privately only to the origin of a proxied A or AAAA record; on other
+# types the field is not supported. Only a warning: what the API does with it there is
+# not documented, and configurations with it plan as before
+locals {
+  private_routing_types = [
+    for key, rec in local.flat_records : "${rec.type} ${rec.fqdn}"
+    if rec.private_routing == true && !contains(["A", "AAAA"], rec.type)
+  ]
+}
+
+check "records_private_routing_on_addresses" {
+  assert {
+    condition     = length(local.private_routing_types) == 0
+    error_message = "private_routing is supported on proxied A and AAAA records only. Remove it from:\n${join("\n", local.private_routing_types)}"
   }
 }

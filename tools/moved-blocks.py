@@ -190,6 +190,18 @@ def unknown_identity(after, after_unknown):
     return unknown(after_unknown.get("content"))
 
 
+def legacy_value(record, unknown=None):
+    """A cloudflare_record of provider 4.x written with value (deprecated) has its value
+    there and content empty: the record as if written with content, and its unknown
+    values the same way."""
+    unknown = unknown or {}
+    if "value" not in record and "value" not in unknown or (isinstance(record.get("content"), str) and record["content"]):
+        return record, unknown
+    if unknown.get("content") and not unknown.get("value") and not isinstance(record.get("value"), str):
+        return record, unknown
+    return {**record, "content": record.get("value")}, {**unknown, "content": bool(unknown.get("value"))}
+
+
 def propose(plan, zone):
     """Returns (moved blocks as (from, to), lines to decide by hand)."""
     deleted, created, manual = {}, {}, []
@@ -203,14 +215,16 @@ def propose(plan, zone):
             # instance of its address: a moved block cannot select it
             manual.append(f"{rc['address']}: deletes the deposed object {rc['deposed']}, not the current one")
             continue
+        before, _ = legacy_value(change.get("before") or {})
+        after, after_unknown = legacy_value(change.get("after") or {}, change.get("after_unknown") or {})
         if actions == ["delete"]:
-            key = (rc["type"], identity(change.get("before") or {}, zone))
+            key = (rc["type"], identity(before, zone))
             deleted.setdefault(key, []).append(rc["address"])
         elif actions == ["create"]:
-            if unknown_identity(change.get("after") or {}, change.get("after_unknown") or {}):
+            if unknown_identity(after, after_unknown):
                 manual.append(f"{rc['address']}: created with a value known only after apply")
                 continue
-            key = (rc["type"], identity(change.get("after") or {}, zone))
+            key = (rc["type"], identity(after, zone))
             created.setdefault(key, []).append(rc["address"])
 
     moves = []
