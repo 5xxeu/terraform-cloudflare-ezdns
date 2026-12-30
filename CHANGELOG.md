@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Added
+
+- `tools/yaml-check.py` reports what `yamldecode` changes in record files without an error: a key written twice in a mapping (only the last one counts, so a second `app:` drops the records of the first) and unquoted names that YAML 1.1 reads as booleans or numbers (`on` becomes the name `true`, `010` the name `10`); see [YAML](docs/yaml.md)
+
 ### Fixed
 
 - `tools/plan-guard.py` takes the addresses of unproxied `A` and `AAAA` records on a name with a proxied `A` or `AAAA` as hidden, as Cloudflare treats all of them as proxied: such an address in a new unproxied record or an address hint elsewhere fails the plan. Before, only the addresses of the proxied records counted

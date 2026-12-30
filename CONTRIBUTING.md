@@ -29,7 +29,7 @@ examples/
 ├── import/    # Adopting a zone that already has records
 └── v4/        # Provider v4, for existing configurations
 schema/        # JSON Schema for records in YAML
-tools/         # plan-guard.py (checks a saved plan), moved-blocks.py (moved blocks from a plan), zone-to-ezdns.py (YAML of a zone)
+tools/         # plan-guard.py (checks a saved plan), moved-blocks.py (moved blocks from a plan), zone-to-ezdns.py (YAML of a zone), yaml-check.py (keys that yamldecode changes)
 docs/          # The guides: record model, validation, inputs and outputs, YAML, examples, ...
 scripts/       # The checks of CI
 tests/         # terraform test with a mocked provider, the end-to-end test, benchmarks
