@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-30
+
 ### Added
 
 - `tools/yaml-check.py` reports what `yamldecode` changes in record files without an error: a key written twice in a mapping (only the last one counts, so a second `app:` drops the records of the first) and unquoted names that YAML 1.1 reads as booleans or numbers (`on` becomes the name `true`, `010` the name `10`); see [YAML](docs/yaml.md)
@@ -738,7 +740,8 @@ All notable changes to this project are documented in this file. The format is b
 - Inline aliases pointed to a relative name instead of the full hostname
 - Zone apex (`@`) handling for aliases and nested names
 
-[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.3...v3.1.0
 [3.0.3]: https://github.com/5xxeu/terraform-cloudflare-ezdns/compare/v3.0.2...v3.0.3
