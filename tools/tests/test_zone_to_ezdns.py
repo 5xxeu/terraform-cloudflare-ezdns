@@ -34,6 +34,36 @@ class ConvertTest(unittest.TestCase):
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 z.convert([{**app, **fields}], "example.com", 3600)
 
+    def test_broken_values_are_not_turned_into_text(self):
+        # null content would become the text "None", a string flag would be dropped
+        web = dict(id="a" * 32, name="web.example.com", type="A", content="192.0.2.1", proxied=True)
+        for fields in ({"type": "TXT", "content": None}, {"type": "CNAME", "content": None}, {"content": 10},
+                       {"private_routing": "true"}, {"settings": {"ipv4_only": "true"}}, {"settings": "ipv4_only"}):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                z.convert([{**web, **fields}], "example.com", 3600)
+        caa = dict(id="c" * 32, name="example.com", type="CAA", data={"flags": False, "tag": "issue", "value": "ca.example.net"})
+        with self.assertRaises(ValueError):
+            z.convert([caa], "example.com", 3600)
+        # The text "None" is a value like any other
+        records, _ = z.convert([{**web, "type": "TXT", "content": "None"}], "example.com", 3600)
+        self.assertEqual(records["web"]["TXT"][0]["content"], "None")
+
+    def test_a_missing_id_gets_no_stable_key(self):
+        web = dict(name="web.example.com", type="A", content="192.0.2.1", proxied=True)
+        for record_id in (None, "", False):
+            with self.subTest(record_id=record_id):
+                records, notes = z.convert([{**web, "id": record_id}], "example.com", 3600, True)
+                self.assertNotIn("key", records["web"]["A"][0])
+                self.assertTrue(any("no Cloudflare ID" in n for n in notes), notes)
+
+    def test_txt_split_into_other_strings_is_not_called_a_copy(self):
+        txt = dict(name="web.example.com", type="TXT")
+        records, notes = z.convert([{**txt, "id": "a" * 32, "content": '"ab" "cd"'}, {**txt, "id": "b" * 32, "content": '"abcd"'}],
+                                   "example.com", 3600)
+        self.assertEqual(len(records["web"]["TXT"]), 1)
+        self.assertIn("one text split into other strings", notes[0])
+        self.assertNotIn("copies", notes[0])
+
     def setUp(self):
         self.records, self.notes = z.convert(ZONE, "example.com", 3600)
 

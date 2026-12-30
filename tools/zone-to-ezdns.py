@@ -171,7 +171,10 @@ def convert(records, zone, default_ttl, stable_keys=False):
     for r in records:
         rtype = str(r.get("type", "")).upper()
         name = relative(r.get("name"), zone)
-        label = f"{rtype} {r.get('name')} ({r.get('id', 'no ID')})"
+        # A missing or empty ID is no ID (not the text "None" as a stable key)
+        record_id = str(r["id"]) if isinstance(r.get("id"), (str, int)) and not isinstance(r["id"], bool) \
+            and str(r["id"]) else "no ID"
+        label = f"{rtype} {r.get('name')} ({record_id})"
         if name is None:
             notes.append(f"skipped {label}: not in the zone {zone}")
             continue
@@ -187,13 +190,18 @@ def convert(records, zone, default_ttl, stable_keys=False):
         if rtype == "CAA":
             rec["content"] = text(data.get("value", ""))
             rec["tag"] = text(data.get("tag", ""))
+            if isinstance(data.get("flags"), bool):
+                raise ValueError(f"{label}: flags must be a number")
             flags = whole(data.get("flags", 0) or 0, f"{label}: flags", 0, 255)
             if flags:
                 rec["flags"] = flags
         elif rtype in DATA_FIELDS:
             rec["data"] = {f: text(data[f]) for f in DATA_FIELDS[rtype] if data.get(f) is not None}
         else:
-            rec["content"] = text(r.get("content", ""))
+            # Content is text in the API: null or a number is a broken input, not a value
+            if not isinstance(r.get("content"), str):
+                raise ValueError(f"{label}: content must be a string")
+            rec["content"] = r["content"]
         if rtype in ("MX", "URI") and r.get("priority") is not None:
             rec["priority"] = whole(r["priority"], f"{label}: priority", 0, 65535)
         # Written both ways, so default_proxied or the defaults of a group do not change
@@ -216,12 +224,18 @@ def convert(records, zone, default_ttl, stable_keys=False):
             raise ValueError(f"{label}: tags must be a list of strings")
         if tags:
             rec["tags"] = list(tags)
+        if r.get("settings") is not None and not isinstance(r["settings"], dict):
+            raise ValueError(f"{label}: settings must be an object")
+        for field, value in [("private_routing", r.get("private_routing"))] + [
+                (f"settings.{k}", (r.get("settings") or {}).get(k)) for k in ("flatten_cname", "ipv4_only", "ipv6_only")]:
+            if value is not None and not isinstance(value, bool):
+                raise ValueError(f"{label}: {field} must be a boolean")
         settings = {k: True for k in ("flatten_cname", "ipv4_only", "ipv6_only") if (r.get("settings") or {}).get(k) is True}
         if settings:
             rec["settings"] = settings
         if r.get("private_routing") is True:
             rec["private_routing"] = True
-        rec["_id"] = r.get("id", "no ID")
+        rec["_id"] = record_id
         out.setdefault(name, {}).setdefault(rtype, []).append(rec)
 
     for name, types in out.items():
@@ -244,7 +258,12 @@ def convert(records, zone, default_ttl, stable_keys=False):
                     for rec in same[1:]:
                         recs.remove(rec)
                     ids = ", ".join(str(r["_id"]) for r in same)
-                    notes.append(f"{len(same)} copies of one {rtype} record of {name} in the zone (IDs {ids}), written once: delete the other copies in the zone before the import")
+                    # TXT values that are equal only with their strings joined ("ab" "cd" and
+                    # "abcd") are one text, but a reader of the TXT may tell them apart
+                    if len({r.get("content") for r in same}) > 1:
+                        notes.append(f"{len(same)} {rtype} records of {name} in the zone (IDs {ids}) are one text split into other strings, written once: check which form the readers of the record need, keep that one and delete the others before the import")
+                    else:
+                        notes.append(f"{len(same)} copies of one {rtype} record of {name} in the zone (IDs {ids}), written once: delete the other copies in the zone before the import")
 
             # Keys from the Cloudflare ID: a CNAME has no value in its key and one per
             # name, so it keeps the key of the module

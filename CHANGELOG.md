@@ -11,6 +11,7 @@ All notable changes to this project are documented in this file. The format is b
 ### Fixed
 
 - `tools/plan-guard.py` takes the addresses of unproxied `A` and `AAAA` records on a name with a proxied `A` or `AAAA` as hidden, as Cloudflare treats all of them as proxied: such an address in a new unproxied record or an address hint elsewhere fails the plan. Before, only the addresses of the proxied records counted
+- `tools/zone-to-ezdns.py` fails (exit status 2) on a record with null or non-text `content`, a non-boolean `private_routing` or `settings` field, or boolean CAA `flags`; before, it wrote the text `"None"` or dropped the field. A record with a null ID gets no stable key instead of `cf-none`, and TXT records that are one text split into other strings are not called copies to delete: the note asks to check which form the readers need
 - The first example of [Checking Plans Before Apply](docs/plan-guard.md) chains its commands with `&&`: as separate lines, `terraform apply` ran after a failed check in a shell without `set -e`; `tfplan` and `tfplan.json` are in `.gitignore`
 
 ## [3.2.0] - 2026-12-18
