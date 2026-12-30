@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file. The format is b
 
 ## [Unreleased]
 
+### Fixed
+
+- `tools/plan-guard.py` takes the addresses of unproxied `A` and `AAAA` records on a name with a proxied `A` or `AAAA` as hidden, as Cloudflare treats all of them as proxied: such an address in a new unproxied record or an address hint elsewhere fails the plan. Before, only the addresses of the proxied records counted
+- The first example of [Checking Plans Before Apply](docs/plan-guard.md) chains its commands with `&&`: as separate lines, `terraform apply` ran after a failed check in a shell without `set -e`; `tfplan` and `tfplan.json` are in `.gitignore`
+
 ## [3.2.0] - 2026-12-18
 
 ### Added
