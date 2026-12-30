@@ -36,6 +36,9 @@ OTHER_TYPES = re.compile(r"y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|Fal
                          r"on|On|ON|off|Off|OFF|~|null|Null|NULL|")
 # A whole number in decimal without leading zeros stays the same text
 SAME_NUMBER = re.compile(r"0|-?[1-9][0-9]*")
+# Numbers of YAML 1.1 that the decoder of Terraform keeps as text, unlike PyYAML (0b101,
+# 1:20), and words that float() reads as numbers (nan, inf, infinity)
+SAME_TEXT = re.compile(r"[-+]?(0b[01_]+|[1-9][0-9_]*(:[0-5]?[0-9])+(\.[0-9_]*)?|nan|inf|infinity)", re.IGNORECASE)
 
 
 def changed(key):
@@ -43,7 +46,7 @@ def changed(key):
     text = key.value
     if OTHER_TYPES.fullmatch(text):
         return True
-    if SAME_NUMBER.fullmatch(text):
+    if SAME_NUMBER.fullmatch(text) or SAME_TEXT.fullmatch(text):
         return False
     if key.tag != "tag:yaml.org,2002:str":
         return True

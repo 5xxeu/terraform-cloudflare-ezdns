@@ -25,6 +25,8 @@ KEYS = {
     "app": False, "www-1": False, "1password": False, "10": False, "0": False, "-1": False, "_dmarc": False,
     "on": True, "On": True, "yes": True, "y": True, "Y": True, "n": True, "no": True, "off": True, "true": True,
     "null": True, "~": True, "010": True, "1e3": True, "1.10": True, "0x1f": True, "1_000": True, ".inf": True,
+    "nan": False, "inf": False, "Infinity": False, "-inf": False, "0b101": False, "1:20": False,
+    "0o17": True, "+1": True, ".5": True, "2001-12-14": True,
 }
 
 
@@ -92,7 +94,7 @@ class YamlCheckTest(unittest.TestCase):
                 if not change:
                     self.assertIn(key, decoded)
         # The ones it reports that do change
-        for key in ("on", "y", "no", "010", "1e3", "1.10"):
+        for key in ("on", "y", "no", "010", "1e3", "1.10", "0o17", "+1", ".5", "2001-12-14"):
             self.assertNotIn(key, decoded)
 
 
