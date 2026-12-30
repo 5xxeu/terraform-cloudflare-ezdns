@@ -1,5 +1,5 @@
 output "records" {
-  description = "Records of all types supported by the provider v5"
+  description = "Records of the fixture: 14 of the types supported by the provider v5"
   value = {
     (local.p) = {
       A = [{ content = var.a_value }, { content = "192.0.2.11", ttl = 600 }]
